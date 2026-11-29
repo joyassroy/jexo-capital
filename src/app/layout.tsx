@@ -6,8 +6,71 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import { ToastProvider } from "@/context/ToastContext";
 
 export const metadata: Metadata = {
-  title: "Jexo Capital - Invest • Grow • Prosper",
-  description: "Jexo Capital is a USA-based International Investment Platform.",
+  metadataBase: new URL("https://jexocapital.com"),
+  title: {
+    default: "Jexo Capital | Official International Investment Platform",
+    template: "%s | Jexo Capital",
+  },
+  description:
+    "Jexo Capital (jexocapital.com) is a premier USA-based International Investment & Wealth Management Platform. Invest, grow, and earn daily rewards securely.",
+  keywords: [
+    "Jexo Capital",
+    "JexoCapital",
+    "jexocapital.com",
+    "Jexo Capital Official",
+    "Jexo Capital Investment",
+    "Jexo Capital Login",
+    "Jexo Capital Register",
+    "Jexo",
+  ],
+  applicationName: "Jexo Capital",
+  authors: [{ name: "Jexo Capital", url: "https://jexocapital.com" }],
+  creator: "Jexo Capital",
+  publisher: "Jexo Capital",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://jexocapital.com",
+    siteName: "Jexo Capital",
+    title: "Jexo Capital | Official International Investment Platform",
+    description:
+      "Jexo Capital is a USA-based International Investment & Wealth Management Platform. Invest • Grow • Prosper.",
+    images: [
+      {
+        url: "/homepage-banner.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Jexo Capital Official Platform",
+      },
+      {
+        url: "/icon-512.png",
+        width: 512,
+        height: 512,
+        alt: "Jexo Capital Logo",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Jexo Capital | Invest • Grow • Prosper",
+    description:
+      "Jexo Capital is a USA-based International Investment & Wealth Management Platform.",
+    images: ["/homepage-banner.jpg"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   manifest: "/manifest.json",
   icons: {
     icon: [
@@ -83,6 +146,41 @@ export default function RootLayout({
                 }
               } catch (e) {}
             `,
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  "@id": "https://jexocapital.com/#organization",
+                  name: "Jexo Capital",
+                  alternateName: ["JexoCapital", "Jexo"],
+                  url: "https://jexocapital.com",
+                  logo: {
+                    "@type": "ImageObject",
+                    url: "https://jexocapital.com/icon-512.png",
+                    width: 512,
+                    height: 512,
+                  },
+                  description:
+                    "Jexo Capital is a USA-based International Investment & Wealth Management Platform.",
+                },
+                {
+                  "@type": "WebSite",
+                  "@id": "https://jexocapital.com/#website",
+                  url: "https://jexocapital.com",
+                  name: "Jexo Capital",
+                  alternateName: "JexoCapital",
+                  publisher: {
+                    "@id": "https://jexocapital.com/#organization",
+                  },
+                },
+              ],
+            }),
           }}
         />
       </head>

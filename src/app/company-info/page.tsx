@@ -1,8 +1,16 @@
 import React from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Header from "@/components/common/Header";
 import CityFooter from "@/components/common/CityFooter";
 import { Building2, Calendar, MapPin, Target, TrendingUp } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "About Jexo Capital",
+  description:
+    "Learn about Jexo Capital — a USA-based international investment management platform built on disciplined research, risk management, and sustainable growth.",
+  alternates: { canonical: "/company-info" },
+};
 
 export default function CompanyInfoPage() {
   return (

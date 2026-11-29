@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { GiftCode } from "@/models/GiftCode";
+import { Setting } from "@/models/Setting";
 import { getCurrentAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +14,13 @@ export async function GET() {
     }
 
     await connectDB();
-    const giftCodes = await GiftCode.find().sort({ createdAt: -1 });
-    return NextResponse.json({ success: true, giftCodes });
+    const [giftCodes, setting] = await Promise.all([
+      GiftCode.find().sort({ createdAt: -1 }),
+      Setting.findOne({ key: "default_settings" }).lean(),
+    ]);
+    const usdtRate = setting?.usdtRateBDT || 127;
+
+    return NextResponse.json({ success: true, giftCodes, usdtRate });
   } catch (error: unknown) {
     console.error("Admin Get Gift Codes Error:", error);
     const message = error instanceof Error ? error.message : "Failed to fetch gift codes.";

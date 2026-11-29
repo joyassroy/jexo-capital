@@ -15,11 +15,13 @@ interface GiftCodeItem {
 
 export default function AdminGiftCodesPage() {
   const [giftCodes, setGiftCodes] = useState<GiftCodeItem[]>([]);
+  const [usdtRate, setUsdtRate] = useState<number>(127);
   const [loading, setLoading] = useState(true);
 
   // Create form
   const [code, setCode] = useState("");
   const [amount, setAmount] = useState("");
+  const [rewardCurrency, setRewardCurrency] = useState<"TK" | "USDT">("TK");
   const [maxUses, setMaxUses] = useState("100");
   const [creating, setCreating] = useState(false);
   const [message, setMessage] = useState("");
@@ -29,6 +31,7 @@ export default function AdminGiftCodesPage() {
       .then((res) => res.json())
       .then((data) => {
         if (data?.giftCodes) setGiftCodes(data.giftCodes);
+        if (data?.usdtRate) setUsdtRate(data.usdtRate);
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -44,13 +47,19 @@ export default function AdminGiftCodesPage() {
     setCreating(true);
     setMessage("");
 
+    const rawVal = Number(amount);
+    const amountInTK =
+      rewardCurrency === "USDT"
+        ? Number((rawVal * usdtRate).toFixed(2))
+        : rawVal;
+
     try {
       const res = await fetch("/api/admin/gift-codes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           code,
-          amount: Number(amount),
+          amount: amountInTK,
           maxUses: Number(maxUses),
         }),
       });
@@ -115,19 +124,52 @@ export default function AdminGiftCodesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">
-              Bonus Reward (TK)
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-semibold text-slate-300">
+                Bonus Reward ({rewardCurrency})
+              </label>
+              <div className="flex items-center gap-1 bg-[#0F172A] border border-slate-700 rounded-lg p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setRewardCurrency("TK")}
+                  className={`px-2 py-0.5 rounded text-[10px] font-black transition-all ${
+                    rewardCurrency === "TK"
+                      ? "bg-amber-500 text-[#020a1f]"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  TK
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRewardCurrency("USDT")}
+                  className={`px-2 py-0.5 rounded text-[10px] font-black transition-all ${
+                    rewardCurrency === "USDT"
+                      ? "bg-emerald-500 text-[#020a1f]"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  USDT
+                </button>
+              </div>
+            </div>
             <input
               type="number"
               step="any"
               min="0.0001"
-              placeholder="e.g. 50 or 0.2"
+              placeholder={rewardCurrency === "USDT" ? "e.g. 0.5 or 1.0" : "e.g. 50 or 0.2"}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#0F172A] border border-slate-700 text-sm font-bold text-white outline-none"
               required
             />
+            {Number(amount) > 0 && (
+              <div className="text-[10.5px] font-mono font-bold mt-1 text-emerald-400">
+                {rewardCurrency === "TK"
+                  ? `≈ ${(Number(amount) / usdtRate).toFixed(4)} USDT`
+                  : `≈ ${(Number(amount) * usdtRate).toFixed(2)} TK`}
+              </div>
+            )}
           </div>
 
           <div>
@@ -193,7 +235,7 @@ export default function AdminGiftCodesPage() {
                         {item.amount} TK
                       </div>
                       <div className="text-[11px] font-bold text-emerald-400 font-mono">
-                        ≈ {(Number(item.amount) / 127).toFixed(4)} USDT
+                        ≈ {(Number(item.amount) / usdtRate).toFixed(4)} USDT
                       </div>
                     </td>
                     <td className="p-4 font-bold text-slate-300">

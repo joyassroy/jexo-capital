@@ -13,35 +13,35 @@ export interface CountryItem {
 }
 
 export const COUNTRY_LIST: CountryItem[] = [
-  { name: "Bangladesh", nameBn: "বাংলাদেশ", code: "+880", flag: "🇧🇩", iso: "BD" },
-  { name: "India", nameBn: "ভারত", code: "+91", flag: "🇮🇳", iso: "IN" },
-  { name: "Pakistan", nameBn: "পাকিস্তান", code: "+92", flag: "🇵🇰", iso: "PK" },
-  { name: "China", nameBn: "চীন", code: "+86", flag: "🇨🇳", iso: "CN" },
-  { name: "Myanmar", nameBn: "মায়ানমার", code: "+95", flag: "🇲🇲", iso: "MM" },
-  { name: "Malaysia", nameBn: "মালয়েশিয়া", code: "+60", flag: "🇲🇾", iso: "MY" },
-  { name: "Saudi Arabia", nameBn: "সৌদি আরব", code: "+966", flag: "🇸🇦", iso: "SA" },
-  { name: "United States", nameBn: "যুক্তরাষ্ট্র", code: "+1", flag: "🇺🇸", iso: "US" },
-  { name: "United Kingdom", nameBn: "যুক্তরাজ্য", code: "+44", flag: "🇬🇧", iso: "GB" },
-  { name: "Kuwait", nameBn: "কুয়েত", code: "+965", flag: "🇰🇼", iso: "KW" },
-  { name: "Qatar", nameBn: "কাতার", code: "+974", flag: "🇶🇦", iso: "QA" },
-  { name: "Bahrain", nameBn: "বাহরাইন", code: "+973", flag: "🇧🇭", iso: "BH" },
-  { name: "United Arab Emirates", nameBn: "সংযুক্ত আরব আমিরাত", code: "+971", flag: "🇦🇪", iso: "AE" },
-  { name: "Russia", nameBn: "রাশিয়া", code: "+7", flag: "🇷🇺", iso: "RU" },
-  { name: "Iran", nameBn: "ইরান", code: "+98", flag: "🇮🇷", iso: "IR" },
-  { name: "Bhutan", nameBn: "ভুটান", code: "+975", flag: "🇧🇹", iso: "BT" },
-  { name: "Indonesia", nameBn: "ইন্দোনেশিয়া", code: "+62", flag: "🇮🇩", iso: "ID" },
-  { name: "Lebanon", nameBn: "লেবানন", code: "+961", flag: "🇱🇧", iso: "LB" },
-  { name: "Ukraine", nameBn: "ইউক্রেন", code: "+380", flag: "🇺🇦", iso: "UA" },
-  { name: "Australia", nameBn: "অস্ট্রেলিয়া", code: "+61", flag: "🇦🇺", iso: "AU" },
-  { name: "Jordan", nameBn: "জর্ডান", code: "+962", flag: "🇯🇴", iso: "JO" },
-  { name: "Israel", nameBn: "ইসরায়েল", code: "+972", flag: "🇮🇱", iso: "IL" },
-  { name: "Afghanistan", nameBn: "আফগানিস্তান", code: "+93", flag: "🇦🇫", iso: "AF" },
-  { name: "Argentina", nameBn: "আর্জেন্টিনা", code: "+54", flag: "🇦🇷", iso: "AR" },
-  { name: "France", nameBn: "ফ্রান্স", code: "+33", flag: "🇫🇷", iso: "FR" },
-  { name: "Iraq", nameBn: "ইরাক", code: "+964", flag: "🇮🇶", iso: "IQ" },
-  { name: "Italy", nameBn: "ইতালি", code: "+39", flag: "🇮🇹", iso: "IT" },
-  { name: "Oman", nameBn: "ওমান", code: "+968", flag: "🇴🇲", iso: "OM" },
-  { name: "Singapore", nameBn: "সিঙ্গাপুর", code: "+65", flag: "🇸🇬", iso: "SG" },
+  { name: "Bangladesh", nameBn: "", code: "+880", flag: "🇧🇩", iso: "BD" },
+  { name: "India", nameBn: "", code: "+91", flag: "🇮🇳", iso: "IN" },
+  { name: "Pakistan", nameBn: "", code: "+92", flag: "🇵🇰", iso: "PK" },
+  { name: "China", nameBn: "", code: "+86", flag: "🇨🇳", iso: "CN" },
+  { name: "Myanmar", nameBn: "", code: "+95", flag: "🇲🇲", iso: "MM" },
+  { name: "Malaysia", nameBn: "", code: "+60", flag: "🇲🇾", iso: "MY" },
+  { name: "Saudi Arabia", nameBn: "", code: "+966", flag: "🇸🇦", iso: "SA" },
+  { name: "United States", nameBn: "", code: "+1", flag: "🇺🇸", iso: "US" },
+  { name: "United Kingdom", nameBn: "", code: "+44", flag: "🇬🇧", iso: "UK" },
+  { name: "Kuwait", nameBn: "", code: "+965", flag: "🇰🇼", iso: "KW" },
+  { name: "Qatar", nameBn: "", code: "+974", flag: "🇶🇦", iso: "QA" },
+  { name: "Bahrain", nameBn: "", code: "+973", flag: "🇧🇭", iso: "BH" },
+  { name: "United Arab Emirates", nameBn: "", code: "+971", flag: "🇦🇪", iso: "UAE" },
+  { name: "Russia", nameBn: "", code: "+7", flag: "🇷🇺", iso: "RU" },
+  { name: "Iran", nameBn: "", code: "+98", flag: "🇮🇷", iso: "IR" },
+  { name: "Bhutan", nameBn: "", code: "+975", flag: "🇧🇹", iso: "BT" },
+  { name: "Indonesia", nameBn: "", code: "+62", flag: "🇮🇩", iso: "ID" },
+  { name: "Lebanon", nameBn: "", code: "+961", flag: "🇱🇧", iso: "LB" },
+  { name: "Ukraine", nameBn: "", code: "+380", flag: "🇺🇦", iso: "UA" },
+  { name: "Australia", nameBn: "", code: "+61", flag: "🇦🇺", iso: "AU" },
+  { name: "Jordan", nameBn: "", code: "+962", flag: "🇯🇴", iso: "JO" },
+  { name: "Israel", nameBn: "", code: "+972", flag: "🇮🇱", iso: "IL" },
+  { name: "Afghanistan", nameBn: "", code: "+93", flag: "🇦🇫", iso: "AF" },
+  { name: "Argentina", nameBn: "", code: "+54", flag: "🇦🇷", iso: "AR" },
+  { name: "France", nameBn: "", code: "+33", flag: "🇫🇷", iso: "FR" },
+  { name: "Iraq", nameBn: "", code: "+964", flag: "🇮🇶", iso: "IQ" },
+  { name: "Italy", nameBn: "", code: "+39", flag: "🇮🇹", iso: "IT" },
+  { name: "Oman", nameBn: "", code: "+968", flag: "🇴🇲", iso: "OM" },
+  { name: "Singapore", nameBn: "", code: "+65", flag: "🇸🇬", iso: "SG" },
 ];
 
 interface CountryCodeDropdownProps {
@@ -131,7 +131,7 @@ export default function CountryCodeDropdown({
 
       {isOpen && (
         <div
-          className={`absolute top-full left-0 mt-2 w-64 max-w-[85vw] backdrop-blur-xl rounded-2xl border-2 shadow-2xl overflow-hidden z-50 flex flex-col ${
+          className={`absolute top-full left-0 mt-2 w-52 max-w-[85vw] backdrop-blur-xl rounded-2xl border-2 shadow-2xl overflow-hidden z-50 flex flex-col ${
             isLight
               ? "bg-white/98 border-amber-300 shadow-[0_12px_36px_rgba(245,186,49,0.3)] text-slate-800"
               : "bg-[#04102e]/98 border-[#f5ba31]/60 shadow-[0_12px_40px_rgba(0,0,0,0.85),0_0_24px_rgba(245,186,49,0.25)] text-white"
@@ -152,7 +152,7 @@ export default function CountryCodeDropdown({
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search / খুঁজুন..."
+              placeholder="Search..."
               className={`w-full bg-transparent text-xs font-bold outline-none placeholder:text-slate-400 ${
                 isLight ? "text-slate-900" : "text-white"
               }`}
@@ -200,18 +200,9 @@ export default function CountryCodeDropdown({
                       <span className="text-base select-none leading-none shrink-0">
                         {country.flag}
                       </span>
-                      <div className="flex flex-col text-left truncate">
-                        <span className="truncate leading-tight">
-                          {country.name}
-                        </span>
-                        <span
-                          className={`text-[10px] leading-tight font-medium ${
-                            isLight ? "text-slate-500" : "text-slate-400"
-                          }`}
-                        >
-                          {country.nameBn} ({country.iso})
-                        </span>
-                      </div>
+                      <span className="font-black tracking-wide truncate">
+                        {country.iso}
+                      </span>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span

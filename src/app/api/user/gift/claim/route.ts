@@ -66,27 +66,28 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    user.balance = Number((user.balance + gift.amount).toFixed(4));
-    await user.save();
-
     const setting = await Setting.findOne({ key: "default_settings" }).lean();
     const usdtRate = setting?.usdtRateBDT || 127;
-    const amountBDT = Number((gift.amount * usdtRate).toFixed(2));
+    const amountBDT = Number(gift.amount);
+    const amountUSDT = Number((amountBDT / usdtRate).toFixed(4));
 
-    // Record transaction
+    user.balance = Number((user.balance + amountUSDT).toFixed(4));
+    await user.save();
+
+    // Record transaction in USDT (platform ledger currency)
     await Transaction.create({
       userId: user._id.toString(),
       type: "gift_received",
       title: `Gift received (${cleanCode})`,
-      amount: gift.amount,
+      amount: amountUSDT,
       status: "success",
-      metadata: { code: cleanCode, amountBDT, usdtRate },
+      metadata: { code: cleanCode, amountBDT, amountUSDT, usdtRate },
     });
 
     return NextResponse.json({
       success: true,
-      message: `Congratulations! ${gift.amount} USDT (≈ ${amountBDT} TK) gift bonus received!`,
-      amount: gift.amount,
+      message: `Congratulations! ${amountBDT} TK (≈ ${amountUSDT} USDT) gift bonus received!`,
+      amount: amountUSDT,
       amountBDT,
       usdtRate,
       newBalance: user.balance,

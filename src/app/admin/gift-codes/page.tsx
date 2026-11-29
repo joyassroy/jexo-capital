@@ -116,13 +116,13 @@ export default function AdminGiftCodesPage() {
 
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-1">
-              Bonus Reward (USDT)
+              Bonus Reward (TK)
             </label>
             <input
               type="number"
               step="any"
               min="0.0001"
-              placeholder="e.g. 0.5 or 1.0"
+              placeholder="e.g. 50 or 0.2"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#0F172A] border border-slate-700 text-sm font-bold text-white outline-none"
@@ -189,11 +189,11 @@ export default function AdminGiftCodesPage() {
                       </span>
                     </td>
                     <td className="p-4">
-                      <div className="font-black text-emerald-400 text-sm font-mono">
-                        {item.amount} USDT
+                      <div className="font-black text-white text-sm font-mono">
+                        {item.amount} TK
                       </div>
-                      <div className="text-[11px] font-bold text-amber-400 font-mono">
-                        ≈ {(Number(item.amount) * 127).toFixed(2)} TK
+                      <div className="text-[11px] font-bold text-emerald-400 font-mono">
+                        ≈ {(Number(item.amount) / 127).toFixed(4)} USDT
                       </div>
                     </td>
                     <td className="p-4 font-bold text-slate-300">

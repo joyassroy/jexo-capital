@@ -56,12 +56,12 @@ export default function GiftReceivePage() {
       }
 
       const amountUSDT = Number(data.amount || 0);
-      const amountBDT = Number(data.amountBDT || (amountUSDT * 127).toFixed(2));
+      const amountBDT = Number(data.amountBDT ?? 0);
       setClaimedReward({ usdt: amountUSDT, bdt: amountBDT });
 
       const successMsg =
         data.message ||
-        `${t("gift_bonus_credited")} +${amountUSDT} USDT (≈ ${amountBDT} TK)`;
+        `${t("gift_bonus_credited")} +${amountBDT} TK (≈ ${amountUSDT} USDT)`;
       setSuccess(successMsg);
       toast.success(successMsg);
       setCode("");
@@ -127,14 +127,14 @@ export default function GiftReceivePage() {
                       isLight ? "text-emerald-700" : "text-[#00e676]"
                     }`}
                   >
-                    +{claimedReward.usdt} USDT
+                    +{claimedReward.bdt} TK
                   </div>
                   <div
                     className={`text-xs font-bold font-mono ${
                       isLight ? "text-amber-700" : "text-[#ffd369]"
                     }`}
                   >
-                    ≈ {claimedReward.bdt.toFixed(2)} TK
+                    ≈ +{claimedReward.usdt} USDT
                   </div>
                 </div>
               )}

@@ -5,6 +5,16 @@ import { USER_COOKIE_NAME, ADMIN_COOKIE_NAME } from "./lib/constants";
 export function middleware(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
 
+  // 0. Always allow SEO & PWA files directly without auth redirect
+  if (
+    pathname === "/sitemap.xml" ||
+    pathname === "/robots.txt" ||
+    pathname === "/sw.js" ||
+    pathname === "/manifest.json"
+  ) {
+    return NextResponse.next();
+  }
+
   // 1. Admin Routes Protection
   if (pathname.startsWith("/admin")) {
     const adminToken = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
@@ -28,7 +38,9 @@ export function middleware(request: NextRequest) {
     pathname === "/login" ||
     pathname === "/register" ||
     pathname === "/app-download" ||
-    pathname === "/support";
+    pathname === "/support" ||
+    pathname === "/company-info" ||
+    pathname === "/faq";
 
   const userToken = request.cookies.get(USER_COOKIE_NAME)?.value;
 
@@ -82,6 +94,6 @@ export const config = {
      * - manifest.json
      * - static image/asset extensions
      */
-    "/((?!api|_next/static|_next/image|favicon.ico|manifest.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|ttf|woff|woff2)$).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|manifest.json|sitemap.xml|robots.txt|sw.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|ttf|woff|woff2)$).*)",
   ],
 };

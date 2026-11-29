@@ -311,7 +311,9 @@ export default function VipPage() {
               <p className="text-xs font-bold">Loading VIP Plans...</p>
             </div>
           ) : (
-            vipPlans.map((item) => {
+            vipPlans
+              .filter((item) => item.level > 0)
+              .map((item) => {
               const userLevel = user ? (user.vipLevel ?? 0) : 0;
               const isActive = userLevel === item.level;
               const isCompleted = userLevel > item.level;

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { GiftCode } from "@/models/GiftCode";
+import { Setting } from "@/models/Setting";
 import { Transaction } from "@/models/Transaction";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -68,6 +69,10 @@ export async function POST(req: NextRequest) {
     user.balance = Number((user.balance + gift.amount).toFixed(4));
     await user.save();
 
+    const setting = await Setting.findOne({ key: "default_settings" }).lean();
+    const usdtRate = setting?.usdtRateBDT || 127;
+    const amountBDT = Number((gift.amount * usdtRate).toFixed(2));
+
     // Record transaction
     await Transaction.create({
       userId: user._id.toString(),
@@ -75,13 +80,15 @@ export async function POST(req: NextRequest) {
       title: `Gift received (${cleanCode})`,
       amount: gift.amount,
       status: "success",
-      metadata: { code: cleanCode },
+      metadata: { code: cleanCode, amountBDT, usdtRate },
     });
 
     return NextResponse.json({
       success: true,
-      message: `Congratulations! ${gift.amount} TK gift bonus received!`,
+      message: `Congratulations! ${gift.amount} USDT (≈ ${amountBDT} TK) gift bonus received!`,
       amount: gift.amount,
+      amountBDT,
+      usdtRate,
       newBalance: user.balance,
     });
   } catch (error: unknown) {

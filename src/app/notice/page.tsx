@@ -16,6 +16,8 @@ import {
   CheckCheck,
 } from "lucide-react";
 
+import { useLanguage } from "@/context/LanguageContext";
+
 interface NotificationItem {
   _id: string;
   title: string;
@@ -28,6 +30,7 @@ interface NotificationItem {
 }
 
 export default function NoticePage() {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<"notifications" | "rules">("notifications");
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
@@ -77,7 +80,7 @@ export default function NoticePage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#020a1f] via-[#051338] to-[#01081a] text-white flex flex-col justify-between pb-28">
       <div>
-        <Header title="Notices & Alerts" showBack={true} />
+        <Header title={t("nt_header")} showBack={true} />
 
         <div className="p-4 space-y-4 max-w-[420px] mx-auto">
           {/* Header Banner */}
@@ -86,10 +89,10 @@ export default function NoticePage() {
               <Bell size={30} />
             </div>
             <h2 className="text-xl font-black text-white mt-2 tracking-tight">
-              Notice Center
+              {t("nt_center")}
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Account alerts, verification updates & official platform rules
+              {t("nt_subtitle")}
             </p>
           </div>
 
@@ -104,7 +107,7 @@ export default function NoticePage() {
               }`}
             >
               <Bell size={14} />
-              <span>Personal Alerts</span>
+              <span>{t("nt_personal_alerts")}</span>
               {unreadCount > 0 && (
                 <span className="w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center ml-1">
                   {unreadCount}
@@ -121,7 +124,7 @@ export default function NoticePage() {
               }`}
             >
               <Volume2 size={14} />
-              <span>Platform Rules</span>
+              <span>{t("nt_platform_rules")}</span>
             </button>
           </div>
 
@@ -135,23 +138,23 @@ export default function NoticePage() {
                     className="text-xs text-[#f5ba31] hover:underline flex items-center gap-1 font-semibold"
                   >
                     <CheckCheck size={14} />
-                    <span>Mark all as read</span>
+                    <span>{t("nt_mark_all")}</span>
                   </button>
                 </div>
               )}
 
               {loading ? (
                 <div className="p-8 text-center text-slate-400 text-xs">
-                  Loading notices...
+                  {t("nt_loading")}
                 </div>
               ) : notifications.length === 0 ? (
                 <div className="p-8 rounded-3xl bg-[#04102e]/85 border border-white/10 text-center space-y-2">
                   <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-slate-400">
                     <Bell size={22} />
                   </div>
-                  <div className="text-sm font-bold text-white">No New Notifications</div>
+                  <div className="text-sm font-bold text-white">{t("nt_empty_title")}</div>
                   <div className="text-xs text-slate-400 max-w-xs mx-auto">
-                    You have no active alerts. Important updates regarding wallet bindings, deposits, or withdrawals will appear here.
+                    {t("nt_empty_desc")}
                   </div>
                 </div>
               ) : (

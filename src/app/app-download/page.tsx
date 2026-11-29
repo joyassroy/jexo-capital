@@ -7,6 +7,7 @@ import Logo from "@/components/common/Logo";
 import { Download, Apple, Play, CheckCircle2, Smartphone, MoreVertical, Share } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import { useToast } from "@/context/ToastContext";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -22,6 +23,7 @@ declare global {
 export default function AppDownloadPage() {
   const { theme } = useTheme();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [mounted, setMounted] = useState(false);
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
@@ -115,7 +117,7 @@ export default function AppDownloadPage() {
       }`}
     >
       <div>
-        <Header title="Download App" showBack={true} />
+        <Header title={t("ad_header")} showBack={true} />
 
         <div className="p-4 space-y-5 max-w-[390px] mx-auto text-center mt-4">
           {/* Card with App Logo */}
@@ -135,20 +137,20 @@ export default function AppDownloadPage() {
                 isLight ? "text-slate-900" : "text-white"
               }`}
             >
-              Jexo Capital App
+              {t("ad_title")}
             </h2>
             <p
               className={`text-xs mb-5 font-medium ${
                 isLight ? "text-slate-500" : "text-slate-300"
               }`}
             >
-              Install on your phone home screen for fast, full-screen access.
+              {t("ad_subtitle")}
             </p>
 
             {isInstalled ? (
               <div className="w-full py-3.5 px-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-black text-sm flex items-center justify-center gap-2">
                 <CheckCircle2 size={18} />
-                <span>App Installed on Device</span>
+                <span>{t("ad_installed")}</span>
               </div>
             ) : (
               <button
@@ -157,7 +159,7 @@ export default function AppDownloadPage() {
                 className="btn-gold-premium w-full py-4 rounded-2xl text-base"
               >
                 <Download size={20} />
-                <span>{deferredPrompt ? "Install App Now" : "Download Now"}</span>
+                <span>{deferredPrompt ? t("ad_install_now") : t("ad_download_now")}</span>
               </button>
             )}
 
@@ -178,8 +180,8 @@ export default function AppDownloadPage() {
                   <Smartphone size={14} />
                   <span>
                     {isIOS
-                      ? "How to Install on iPhone:"
-                      : "How to Add Shortcut on Android:"}
+                      ? t("ad_ios_title")
+                      : t("ad_android_title")}
                   </span>
                 </div>
                 {isIOS ? (
@@ -250,7 +252,7 @@ export default function AppDownloadPage() {
                 isLight ? "text-amber-600" : "text-[#f5ba31]"
               }`}
             >
-              — Store Apps Coming Soon —
+              {t("ad_coming_soon")}
             </div>
           </div>
         </div>

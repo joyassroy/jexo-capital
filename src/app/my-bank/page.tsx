@@ -148,8 +148,8 @@ export default function MyBankPage() {
           title={
             showAddForm
               ? activeTab === "Bank"
-                ? "Bind Bank Card"
-                : "Bind USDT Address"
+                ? t("mb_bind_bank")
+                : t("mb_bind_usdt")
               : t("my_bank_title")
           }
           showBack={true}
@@ -228,13 +228,13 @@ export default function MyBankPage() {
 
                           {/* Instant Bound & Locked Badge */}
                           <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold flex items-center gap-1">
-                            <ShieldCheck size={11} /> Bound & Locked
+                            <ShieldCheck size={11} /> {t("mb_bound_locked")}
                           </span>
                         </div>
 
                         <div>
                           <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-                            Account Holder
+                            {t("mb_account_holder")}
                           </div>
                           <div className="text-sm font-bold text-white mt-0.5">
                             {currentWallet.realName}
@@ -244,8 +244,8 @@ export default function MyBankPage() {
                         <div>
                           <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
                             {currentWallet.bankType === "USDT-BEP20"
-                              ? "USDT Address (BEP-20)"
-                              : "Account Number"}
+                              ? t("mb_usdt_address_label")
+                              : t("mb_account_number")}
                           </div>
                           <div className="mt-1 p-2.5 rounded-xl bg-[#020a1f] border border-white/10 flex items-center justify-between gap-2">
                             <div className="text-xs font-mono font-semibold text-slate-100 break-all select-all">
@@ -275,17 +275,17 @@ export default function MyBankPage() {
                       <div className="p-4 rounded-2xl bg-[#020a1f]/90 border border-slate-700/80 text-center space-y-2.5">
                         <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-amber-400">
                           <Lock size={14} className="shrink-0" />
-                          <span>Account Locked for Security</span>
+                          <span>{t("mb_locked_title")}</span>
                         </div>
                         <p className="text-[11px] text-slate-300 leading-relaxed">
-                          Bank details can only be bound once. If you need to update or change your account number, please contact Customer Service for admin permission.
+                          {t("mb_locked_desc")}
                         </p>
                         <Link
-                          href="/service"
+                          href="/support"
                           className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 text-xs font-bold active:scale-95 transition-all shadow-sm"
                         >
                           <Headphones size={14} />
-                          <span>Contact Support to Modify</span>
+                          <span>{t("mb_contact_support")}</span>
                         </Link>
                       </div>
                     </div>
@@ -301,12 +301,12 @@ export default function MyBankPage() {
                           )}
                         </div>
                         <span className="text-sm font-extrabold text-white mt-3 tracking-wide">
-                          {activeTab === "Bank" ? "BANK CARD" : "USDT (BEP-20)"}
+                          {activeTab === "Bank" ? t("mb_bank_card_title") : "USDT (BEP-20)"}
                         </span>
                         <span className="text-xs text-slate-400 mt-0.5">
                           {activeTab === "Bank"
-                            ? "Bind bKash or Nagad"
-                            : "Bind Binance Smart Chain address"}
+                            ? t("mb_bind_mfs_sub")
+                            : t("mb_bind_bsc_sub")}
                         </span>
                       </div>
 
@@ -321,8 +321,8 @@ export default function MyBankPage() {
                         <PlusCircle size={18} />
                         <span>
                           {activeTab === "Bank"
-                            ? "Bind Bank Card"
-                            : "Bind USDT Address"}
+                            ? t("mb_bind_bank")
+                            : t("mb_bind_usdt")}
                         </span>
                       </button>
                     </>
@@ -335,17 +335,17 @@ export default function MyBankPage() {
                   <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs flex items-start gap-2">
                     <Info size={15} className="shrink-0 mt-0.5" />
                     <span>
-                      <strong>One-Time Setup:</strong> You can only bind your account once. Please double-check your information carefully before submitting.
+                      <strong>{t("mb_one_time_title")}</strong> {t("mb_one_time_desc")}
                     </span>
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-slate-300 mb-1">
-                      Please enter your real name
+                      {t("mb_real_name_label")}
                     </label>
                     <input
                       type="text"
-                      placeholder="Enter real name matching your account"
+                      placeholder={t("mb_real_name_placeholder")}
                       value={realName}
                       onChange={(e) => setRealName(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-2xl bg-[#020a1f] border border-slate-700 text-sm font-semibold text-white outline-none focus:border-[#f5ba31]"
@@ -357,7 +357,7 @@ export default function MyBankPage() {
                     <>
                       <div className="relative" ref={bankDropdownRef}>
                         <label className="block text-xs font-bold text-slate-300 mb-1">
-                          Please select your MFS Provider
+                          {t("mb_select_provider")}
                         </label>
 
                         {/* Custom Dropdown Trigger */}
@@ -458,11 +458,11 @@ export default function MyBankPage() {
 
                       <div>
                         <label className="block text-xs font-bold text-slate-300 mb-1">
-                          Please enter the Account Number
+                          {t("mb_enter_acc_label")}
                         </label>
                         <input
                           type="tel"
-                          placeholder="Account Number (e.g. 017xxxxxxxx)"
+                          placeholder={t("mb_enter_acc_placeholder")}
                           value={accountNumber}
                           onChange={(e) => setAccountNumber(e.target.value)}
                           className="w-full px-3.5 py-2.5 rounded-2xl bg-[#020a1f] border border-slate-700 text-sm font-semibold text-white outline-none focus:border-[#f5ba31]"
@@ -474,7 +474,7 @@ export default function MyBankPage() {
                     <>
                       <div>
                         <label className="block text-xs font-bold text-slate-300 mb-1">
-                          Network / Cryptocurrency
+                          {t("mb_network_crypto")}
                         </label>
                         <div className="w-full px-3.5 py-2.5 rounded-2xl bg-[#020a1f]/80 border border-cyan-500/40 text-xs font-bold text-cyan-400 flex items-center justify-between">
                           <span>USDT (BEP-20)</span>
@@ -486,8 +486,8 @@ export default function MyBankPage() {
 
                       <div>
                         <label className="block text-xs font-bold text-slate-300 mb-1 flex items-center justify-between">
-                          <span>USDT (BEP-20) Address</span>
-                          <span className="text-[10px] text-slate-400">Starts with 0x</span>
+                          <span>{t("mb_usdt_address_label")}</span>
+                          <span className="text-[10px] text-slate-400">{t("mb_starts_with_0x")}</span>
                         </label>
                         <input
                           type="text"
@@ -498,7 +498,7 @@ export default function MyBankPage() {
                           required
                         />
                         <div className="text-[10px] text-slate-400 mt-1">
-                          Supported format: 42-character Binance Smart Chain BEP-20 address.
+                          {t("mb_bsc_format")}
                         </div>
                       </div>
                     </>
@@ -510,14 +510,14 @@ export default function MyBankPage() {
                       disabled={loading}
                       className="btn-gold-premium w-full py-3.5 rounded-2xl font-black text-sm active:scale-98 transition-all disabled:opacity-50"
                     >
-                      {loading ? "Binding Account..." : "Confirm & Lock Account"}
+                      {loading ? t("mb_binding") : t("mb_confirm_lock")}
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowAddForm(false)}
                       className="w-full py-2.5 rounded-full border border-slate-700 text-slate-300 text-xs font-semibold hover:bg-white/5"
                     >
-                      Cancel
+                      {t("cancel")}
                     </button>
                   </div>
                 </form>
@@ -528,16 +528,12 @@ export default function MyBankPage() {
           {/* Info Box Guidelines */}
           <div className="p-4 rounded-3xl bg-[#04102e]/85 border border-[#f5ba31]/30 shadow-lg text-xs leading-relaxed text-slate-300 space-y-2">
             <p className="font-bold text-white flex items-center gap-1.5">
-              <span>Important Guidelines</span>
+              <span>{t("mb_guidelines_title")}</span>
             </p>
-            <p>1. For local currency withdrawals, bKash and Nagad are accepted.</p>
-            <p>
-              2. For crypto withdrawals, provide a valid <strong>USDT (BEP-20)</strong> address on Binance Smart Chain.
-            </p>
-            <p>
-              3. <strong>One-Time Setup:</strong> For your security, account details can only be bound once. To modify an existing account, admin permission is required.
-            </p>
-            <p>4. Please double-check your account number or address before confirming.</p>
+            <p>{t("mb_guide_1")}</p>
+            <p>{t("mb_guide_2")}</p>
+            <p>{t("mb_guide_3")}</p>
+            <p>{t("mb_guide_4")}</p>
           </div>
         </div>
       </div>

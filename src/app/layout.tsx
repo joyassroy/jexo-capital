@@ -71,6 +71,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  verification: {
+    google: "zBlYeyJ4W907P1tD5Q7btqhp7XLJQkquOuwFbdVzyoI",
+  },
   manifest: "/manifest.json",
   icons: {
     icon: [

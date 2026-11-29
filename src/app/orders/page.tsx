@@ -483,9 +483,14 @@ export default function OrdersPage() {
               </span>
             </div>
             <div className="flex items-center gap-1.5 font-mono font-black text-sm text-[#f5ba31]">
-              <span className="order-stat-assets">
-                TK {data ? data.balanceBDT.toLocaleString("en-US", { minimumFractionDigits: 2 }) : "0.00"}
-              </span>
+              <div className="text-right">
+                <span className="order-stat-assets block leading-tight">
+                  TK {data ? data.balanceBDT.toLocaleString("en-US", { minimumFractionDigits: 2 }) : "0.00"}
+                </span>
+                <span className="text-[10.5px] font-bold text-slate-400 block leading-tight mt-0.5">
+                  ≈ {data ? data.balanceUSDT.toFixed(2) : "0.00"} USDT
+                </span>
+              </div>
               <ChevronRight size={15} className="text-slate-400" />
             </div>
           </Link>
@@ -504,9 +509,14 @@ export default function OrdersPage() {
               </span>
             </div>
             <div className="flex items-center gap-1.5 font-mono font-black text-sm text-emerald-400">
-              <span className="order-stat-commission">
-                TK {data ? data.todayCommissionBDT.toLocaleString("en-US", { minimumFractionDigits: 2 }) : "0.00"}
-              </span>
+              <div className="text-right">
+                <span className="order-stat-commission block leading-tight">
+                  TK {data ? data.todayCommissionBDT.toLocaleString("en-US", { minimumFractionDigits: 2 }) : "0.00"}
+                </span>
+                <span className="text-[10.5px] font-bold text-slate-400 block leading-tight mt-0.5">
+                  ≈ {data ? data.todayCommissionUSDT.toFixed(2) : "0.00"} USDT
+                </span>
+              </div>
               <ChevronRight size={15} className="text-slate-400" />
             </div>
           </Link>

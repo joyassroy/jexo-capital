@@ -7,6 +7,7 @@ import CityFooter from "@/components/common/CityFooter";
 import { Headphones, ExternalLink, HelpCircle } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { DEFAULT_SUPPORT_URLS, extractSupportUrls } from "@/lib/support-links";
 
 function OfficialWhatsAppIcon({ className = "w-6 h-6" }: { className?: string }) {
   return (
@@ -28,27 +29,15 @@ export default function SupportPage() {
   const { theme } = useTheme();
   const { t } = useLanguage();
   const [mounted, setMounted] = useState(false);
-  const [urls, setUrls] = useState({
-    whatsapp: "https://wa.me/8801728967166",
-    telegramGroup: "https://t.me/jexocapital_group",
-    telegramChannel: "https://t.me/jexocapital_channel",
-  });
+  const [urls, setUrls] = useState(DEFAULT_SUPPORT_URLS);
 
   useEffect(() => {
     setMounted(true);
-    fetch("/api/settings")
-      .then((res) => res.json())
+    fetch("/api/settings", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.settings) {
-          setUrls({
-            whatsapp: data.settings.adminWhatsapp
-              ? `https://wa.me/${data.settings.adminWhatsapp.replace(/[^0-9]/g, "")}`
-              : "https://wa.me/8801728967166",
-            telegramGroup:
-              data.settings.telegramGroup || "https://t.me/jexocapital_group",
-            telegramChannel:
-              data.settings.telegramChannel || "https://t.me/jexocapital_channel",
-          });
+          setUrls(extractSupportUrls(data.settings));
         }
       })
       .catch(() => {});

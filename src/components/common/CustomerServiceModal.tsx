@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Headphones, X, ExternalLink } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useTheme } from "@/context/ThemeContext";
+import { extractSupportUrls } from "@/lib/support-links";
 
 function OfficialWhatsAppIcon({ className = "w-6 h-6" }: { className?: string }) {
   return (
@@ -47,19 +48,24 @@ export default function CustomerServiceModal({
 
   useEffect(() => {
     setMounted(true);
-    fetch("/api/settings")
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/settings", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.settings) {
-          setUrls({
-            whatsapp: data.settings.whatsappUrl || whatsappUrl,
-            telegramGroup: data.settings.telegramGroupUrl || telegramGroupUrl,
-            telegramChannel: data.settings.telegramChannelUrl || telegramChannelUrl,
-          });
+          setUrls(
+            extractSupportUrls(data.settings, {
+              whatsapp: whatsappUrl,
+              telegramGroup: telegramGroupUrl,
+              telegramChannel: telegramChannelUrl,
+            })
+          );
         }
       })
       .catch(() => {});
-  }, [whatsappUrl, telegramGroupUrl, telegramChannelUrl]);
+  }, [isOpen, whatsappUrl, telegramGroupUrl, telegramChannelUrl]);
 
   if (pathname.startsWith("/admin") || pathname === "/login" || pathname === "/register") {
     return null;

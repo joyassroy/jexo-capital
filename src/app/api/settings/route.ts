@@ -95,6 +95,10 @@ export async function GET() {
         withdrawEndTime: setting.withdrawEndTime,
         withdrawAllowedDays: setting.withdrawAllowedDays,
       },
+    }, {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+      },
     });
   } catch (error: unknown) {
     console.error("Get Settings Error:", error);

@@ -237,17 +237,25 @@ export async function POST() {
     });
 
     // 6. 3-Tier Team Cashback Sharing from Order Earnings:
-    // VIP 0 players are free trial players; their earnings DO NOT yield upline commissions!
-    // Level 1: 10% of order income (Only for VIP-1 and higher players)
-    // Level 2: 5% of order income (Only for VIP-1 and higher players)
-    // Level 3: 3% of order income (Only for VIP-1 and higher players)
+    // Only applies to VIP-1+ players who have made a real approved deposit (totalFund > 0),
+    // and strictly excludes the free signup bonus (e.g. 500 BDT) from the cashback calculation.
+    // Level 1: 10% of real-deposit order income
+    // Level 2: 5% of real-deposit order income
+    // Level 3: 3% of real-deposit order income
     // Stored in database in upline's unclaimedCashbackRewardsUSDT for Right-Button Claiming
     const isPlayerVipZero = (user.vipLevel ?? 0) === 0 || (tier?.level ?? 0) === 0;
-    if (user.referredBy && commissionUSDT > 0 && !isPlayerVipZero) {
+    const realDepositUSDT = user.totalFund || 0;
+    const signupBonusUSDT = Number(((user.signupBonusBDT ?? 500) / usdtRate).toFixed(4));
+    const realBalanceUSDT = Math.max(0, effectiveBalanceUSDT - signupBonusUSDT);
+    const realShareRatio =
+      effectiveBalanceUSDT > 0 ? Math.min(1, realBalanceUSDT / effectiveBalanceUSDT) : 0;
+    const cashbackBaseUSDT = Number((commissionUSDT * realShareRatio).toFixed(4));
+
+    if (user.referredBy && cashbackBaseUSDT > 0 && !isPlayerVipZero && realDepositUSDT > 0) {
       try {
         const l1User = await User.findById(user.referredBy);
         if (l1User) {
-          const l1Reward = Number(((commissionUSDT * 10) / 100).toFixed(4));
+          const l1Reward = Number(((cashbackBaseUSDT * 10) / 100).toFixed(4));
           if (l1Reward > 0) {
             l1User.unclaimedCashbackRewardsUSDT = Number(
               ((l1User.unclaimedCashbackRewardsUSDT || 0) + l1Reward).toFixed(4)
@@ -258,7 +266,7 @@ export async function POST() {
           if (l1User.referredBy) {
             const l2User = await User.findById(l1User.referredBy);
             if (l2User) {
-              const l2Reward = Number(((commissionUSDT * 5) / 100).toFixed(4));
+              const l2Reward = Number(((cashbackBaseUSDT * 5) / 100).toFixed(4));
               if (l2Reward > 0) {
                 l2User.unclaimedCashbackRewardsUSDT = Number(
                   ((l2User.unclaimedCashbackRewardsUSDT || 0) + l2Reward).toFixed(4)
@@ -269,7 +277,7 @@ export async function POST() {
               if (l2User.referredBy) {
                 const l3User = await User.findById(l2User.referredBy);
                 if (l3User) {
-                  const l3Reward = Number(((commissionUSDT * 3) / 100).toFixed(4));
+                  const l3Reward = Number(((cashbackBaseUSDT * 3) / 100).toFixed(4));
                   if (l3Reward > 0) {
                     l3User.unclaimedCashbackRewardsUSDT = Number(
                       ((l3User.unclaimedCashbackRewardsUSDT || 0) + l3Reward).toFixed(4)

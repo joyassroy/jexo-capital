@@ -28,7 +28,6 @@ export async function GET() {
     }
 
     const usdtRate = setting?.usdtRateBDT || 127;
-    const bonusUSDT = 500 / usdtRate;
 
     // 1. Level 1: Users referred directly by currentUser
     const level1Users = await User.find({ referredBy: currentUserId })
@@ -86,13 +85,13 @@ export async function GET() {
       return clean.slice(0, 3) + "****" + clean.slice(-3);
     };
 
-    // Helper: Determine if user is active via approved deposit or active trading/balance
+    // Helper: Member is active ONLY if they have made a real approved deposit (excludes free 500 Tk signup bonus)
     const mapMember = (u: any) => {
       const uId = u._id.toString();
       const depAmt = depositMap.get(uId) || 0;
       const totalDep = Math.max(depAmt, u.totalFund || 0);
       const hasDeposited = totalDep > 0;
-      const isActive = hasDeposited || (u.balance || 0) > bonusUSDT || (u.todayOrdersCount || 0) > 0;
+      const isActive = hasDeposited;
 
       return {
         id: uId,

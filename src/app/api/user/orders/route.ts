@@ -246,7 +246,10 @@ export async function POST() {
     const isPlayerVipZero = (user.vipLevel ?? 0) === 0 || (tier?.level ?? 0) === 0;
     const realDepositUSDT = user.totalFund || 0;
     const signupBonusUSDT = Number(((user.signupBonusBDT ?? 500) / usdtRate).toFixed(4));
-    const realBalanceUSDT = Math.max(0, effectiveBalanceUSDT - signupBonusUSDT);
+    const realBalanceUSDT = Math.min(
+      Math.max(0, effectiveBalanceUSDT - signupBonusUSDT),
+      realDepositUSDT
+    );
     const realShareRatio =
       effectiveBalanceUSDT > 0 ? Math.min(1, realBalanceUSDT / effectiveBalanceUSDT) : 0;
     const cashbackBaseUSDT = Number((commissionUSDT * realShareRatio).toFixed(4));

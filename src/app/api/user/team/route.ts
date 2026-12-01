@@ -164,7 +164,7 @@ export async function GET() {
     });
 
     const milestoneClaimed = Boolean(milestoneTx);
-    const canClaimMilestone = !milestoneClaimed && l1Total >= 10;
+    const canClaimMilestone = !milestoneClaimed && l1Active >= 10;
 
     return NextResponse.json({
       success: true,
@@ -321,11 +321,29 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "claim_milestone") {
-      // Check Level 1 count
-      const l1Count = await User.countDocuments({ referredBy: currentUserId });
-      if (l1Count < 10) {
+      // Check Level 1 members who have made a real approved deposit
+      const l1Users = await User.find({ referredBy: currentUserId })
+        .select("_id totalFund")
+        .lean();
+      const l1UserIds = l1Users.map((u) => u._id.toString());
+      const approvedDepUserIds =
+        l1UserIds.length > 0
+          ? new Set(
+              await Deposit.distinct("userId", {
+                userId: { $in: l1UserIds },
+                status: "approved",
+              })
+            )
+          : new Set<string>();
+      const l1ActiveCount = l1Users.filter(
+        (u) => (u.totalFund || 0) > 0 || approvedDepUserIds.has(u._id.toString())
+      ).length;
+
+      if (l1ActiveCount < 10) {
         return NextResponse.json(
-          { error: `You have referred ${l1Count}/10 members. Refer at least 10 members to claim 300 BDT!` },
+          {
+            error: `You have ${l1ActiveCount}/10 active (deposited) Level 1 members. At least 10 referred members must deposit to claim 300 BDT!`,
+          },
           { status: 400 }
         );
       }

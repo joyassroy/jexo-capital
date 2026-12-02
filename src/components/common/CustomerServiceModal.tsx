@@ -8,14 +8,6 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useTheme } from "@/context/ThemeContext";
 import { extractSupportUrls } from "@/lib/support-links";
 
-function OfficialWhatsAppIcon({ className = "w-6 h-6" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" fill="currentColor" className={className}>
-      <path d="M16.002 0C7.165 0 0 7.165 0 16.002c0 2.822.738 5.576 2.138 8.002L.135 31.865l8.03-2.106a15.938 15.938 0 0 0 7.837 2.05h.007c8.835 0 16-7.165 16-16.002C32.009 7.165 24.837 0 16.002 0zm0 29.31a13.256 13.256 0 0 1-6.757-1.846l-.485-.288-5.025 1.318 1.341-4.9-.316-.503a13.276 13.276 0 0 1-2.037-7.09c0-7.332 5.967-13.3 13.3-13.3 3.553 0 6.893 1.385 9.406 3.897a13.238 13.238 0 0 1 3.89 9.403c0 7.333-5.967 13.303-13.322 13.303zm7.293-9.957c-.4-.2-2.366-1.167-2.732-1.3-.367-.134-.634-.2-.901.2-.267.4-1.034 1.3-1.267 1.567-.234.267-.467.3-.867.1-.4-.2-1.69-.623-3.218-1.986-1.19-1.061-1.993-2.372-2.227-2.772-.234-.4-.025-.617.175-.816.18-.18.4-.467.6-.7.2-.234.267-.4.4-.667.133-.267.067-.5-.034-.7-.1-.2-.901-2.17-1.234-2.97-.324-.78-.654-.674-.9-.687-.233-.01-.5-.014-.767-.014-.267 0-.7.1-1.067.5-.367.4-1.4 1.368-1.4 3.336s1.434 3.87 1.634 4.137c.2.267 2.822 4.31 6.837 6.042.955.412 1.7.658 2.28.843.959.305 1.832.262 2.522.159.77-.115 2.366-.968 2.7-1.902.334-.934.334-1.735.234-1.902-.101-.167-.368-.267-.768-.467z"/>
-    </svg>
-  );
-}
-
 function OfficialTelegramIcon({ className = "w-6 h-6" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -147,37 +139,37 @@ export default function CustomerServiceModal({
 
             {/* Support Channels List with Real Icons */}
             <div className="space-y-3">
-              {/* WhatsApp */}
+              {/* Telegram Customer Service */}
               <a
                 href={urls.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`flex items-center justify-between p-3.5 rounded-2xl border transition-all group ${
                   isLight
-                    ? "bg-slate-50/80 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/70"
-                    : "bg-white/5 border-white/10 hover:border-emerald-400 hover:bg-emerald-500/10"
+                    ? "bg-slate-50/80 border-slate-200 hover:border-sky-500 hover:bg-sky-50/70"
+                    : "bg-white/5 border-white/10 hover:border-sky-400 hover:bg-sky-500/10"
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#25D366] text-white flex items-center justify-center shadow-[0_2px_10px_rgba(37,211,102,0.4)] shrink-0">
-                    <OfficialWhatsAppIcon className="w-6 h-6 text-white" />
+                  <div className="w-10 h-10 rounded-xl bg-[#229ED9] text-white flex items-center justify-center shadow-[0_2px_10px_rgba(34,158,217,0.4)] shrink-0">
+                    <OfficialTelegramIcon className="w-6 h-6 text-white" />
                   </div>
                   <span
                     className={`text-sm font-semibold transition-colors ${
                       isLight
-                        ? "text-slate-800 group-hover:text-emerald-700"
-                        : "text-white group-hover:text-emerald-400"
+                        ? "text-slate-800 group-hover:text-sky-700"
+                        : "text-white group-hover:text-sky-400"
                     }`}
                   >
-                    WhatsApp Customer Service
+                    Telegram Customer Service
                   </span>
                 </div>
                 <ExternalLink
                   size={16}
                   className={`transition-colors ${
                     isLight
-                      ? "text-slate-400 group-hover:text-emerald-600"
-                      : "text-slate-400 group-hover:text-emerald-400"
+                      ? "text-slate-400 group-hover:text-sky-600"
+                      : "text-slate-400 group-hover:text-sky-400"
                   }`}
                 />
               </a>

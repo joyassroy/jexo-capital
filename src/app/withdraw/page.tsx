@@ -60,8 +60,8 @@ export default function WithdrawPage() {
   const [selectedWalletId, setSelectedWalletId] = useState<string>("");
   const [amount, setAmount] = useState<string>("");
   const [withdrawPassword, setWithdrawPassword] = useState<string>("");
-  const [isKycCompleted, setIsKycCompleted] = useState<boolean>(true);
-  const [kycStatus, setKycStatus] = useState<string>("pending");
+  const [isKycCompleted, setIsKycCompleted] = useState<boolean>(false);
+  const [kycStatus, setKycStatus] = useState<string>("loading");
 
   // Friday and Saturday restriction
   const [isWeekendClosed, setIsWeekendClosed] = useState<boolean>(false);
@@ -170,8 +170,19 @@ export default function WithdrawPage() {
       return;
     }
 
+    if (kycStatus === "loading") {
+      toast.info("Checking verification status, please wait...");
+      return;
+    }
+
     if (!isKycCompleted) {
-      toast.warning("Please complete your profile and submit NID photos before withdrawing.");
+      if (kycStatus === "pending") {
+        toast.warning("Your KYC verification is pending admin approval. Withdrawals unlock once approved.");
+      } else if (kycStatus === "rejected") {
+        toast.warning("Your KYC was rejected. Please re-submit your NID photos in Profile.");
+      } else {
+        toast.warning("Please complete your profile and submit NID photos before withdrawing.");
+      }
       setTimeout(() => {
         router.push("/personal-info");
       }, 1200);
@@ -325,7 +336,7 @@ export default function WithdrawPage() {
           )}
 
           {/* KYC / NID Verification Required Banner */}
-          {!isKycCompleted && (
+          {kycStatus !== "loading" && !isKycCompleted && (
             <div
               className={`p-4 rounded-3xl border shadow-md flex flex-col gap-3 ${
                 isLight
@@ -339,10 +350,22 @@ export default function WithdrawPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <h4 className="text-xs font-black uppercase tracking-wider text-amber-500 mb-0.5">
-                    Profile &amp; NID Verification Required
+                    {kycStatus === "pending"
+                      ? "KYC Verification Pending Approval"
+                      : kycStatus === "rejected"
+                      ? "KYC Verification Rejected"
+                      : "Profile & NID Verification Required"}
                   </h4>
-                  <p className="text-xs font-semibold text-slate-300 leading-snug">
-                    To withdraw funds, please complete your profile with your details and National ID (NID) photos.
+                  <p
+                    className={`text-xs font-semibold leading-snug ${
+                      isLight ? "text-slate-600" : "text-slate-300"
+                    }`}
+                  >
+                    {kycStatus === "pending"
+                      ? "Your NID submission is under admin review. Withdrawals will be enabled once your KYC is approved."
+                      : kycStatus === "rejected"
+                      ? "Your previous NID verification was rejected. Please re-submit valid NID photos before withdrawing."
+                      : "To withdraw funds, please complete your profile with your details and National ID (NID) photos."}
                   </p>
                 </div>
               </div>
@@ -351,7 +374,7 @@ export default function WithdrawPage() {
                 onClick={() => router.push("/personal-info")}
                 className="btn-gold-premium w-full py-2.5 rounded-xl text-xs font-black uppercase tracking-wider"
               >
-                Complete Profile &amp; NID Now →
+                {kycStatus === "pending" ? "View KYC Status →" : "Complete Profile & NID Now →"}
               </button>
             </div>
           )}

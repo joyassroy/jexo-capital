@@ -4,9 +4,9 @@ import { User } from "@/models/User";
 import { Withdrawal } from "@/models/Withdrawal";
 import { Setting } from "@/models/Setting";
 import { Transaction } from "@/models/Transaction";
-import { Kyc } from "@/models/Kyc";
 import { getCurrentUser, verifyPassword } from "@/lib/auth";
 import { syncUserVipWithBalance } from "@/lib/vip";
+import { verifyUserKycApproved } from "@/lib/kyc";
 
 export async function POST(req: NextRequest) {
   try {
@@ -31,21 +31,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Verify that profile and NID documents are completed before allowing withdrawal
-    const kyc = await Kyc.findOne({ userId: userPayload.userId });
-    if (!kyc || !kyc.nidNumber || !kyc.frontPictureUrl || !kyc.backPictureUrl) {
+    // Verify that user has admin-approved KYC before allowing withdrawal
+    const kycCheck = await verifyUserKycApproved(userPayload.userId, "withdraw");
+    if (!kycCheck.approved) {
       return NextResponse.json(
         {
-          error: "Please complete your profile and submit your National ID (NID) photos first.",
-          requireKyc: true,
-        },
-        { status: 400 }
-      );
-    }
-    if (kyc.status === "rejected") {
-      return NextResponse.json(
-        {
-          error: "Your NID verification was rejected. Please re-submit your NID photos in Profile.",
+          error: kycCheck.error,
+          kycStatus: kycCheck.status,
           requireKyc: true,
         },
         { status: 400 }

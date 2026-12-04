@@ -8,6 +8,7 @@ import { Transaction } from "@/models/Transaction";
 import { Deposit } from "@/models/Deposit";
 import { getCurrentUser } from "@/lib/auth";
 import { syncUserVipWithBalance } from "@/lib/vip";
+import { isKycApproved } from "@/lib/kyc";
 import {
   syncDailyOrdersAndEarnings,
   getTodayDateStringDhaka,
@@ -167,15 +168,9 @@ export async function GET() {
       ...userSafe
     } = user.toObject();
 
-    // Check KYC status
+    // Check KYC status (strictly requires admin approval)
     const kyc = await Kyc.findOne({ userId: user._id.toString() });
-    const isKycCompleted = Boolean(
-      kyc &&
-      kyc.nidNumber &&
-      kyc.frontPictureUrl &&
-      kyc.backPictureUrl &&
-      kyc.status !== "rejected"
-    );
+    const isKycCompleted = isKycApproved(kyc);
 
     // Check Bank / Wallets
     const wallets = await BankWallet.find({ userId: user._id.toString() });

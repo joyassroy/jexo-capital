@@ -3,8 +3,8 @@ import { connectDB } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { Deposit } from "@/models/Deposit";
 import { Setting } from "@/models/Setting";
-import { Kyc } from "@/models/Kyc";
 import { getCurrentUser } from "@/lib/auth";
+import { verifyUserKycApproved } from "@/lib/kyc";
 import { normalizeGatewayAccounts } from "@/lib/gateway-rotation";
 
 export async function POST(req: NextRequest) {
@@ -16,21 +16,13 @@ export async function POST(req: NextRequest) {
 
     await connectDB();
 
-    // Verify that profile and NID documents are completed before allowing deposit
-    const kyc = await Kyc.findOne({ userId: userPayload.userId });
-    if (!kyc || !kyc.nidNumber || !kyc.frontPictureUrl || !kyc.backPictureUrl) {
+    // Verify that user has admin-approved KYC before allowing deposit
+    const kycCheck = await verifyUserKycApproved(userPayload.userId, "deposit");
+    if (!kycCheck.approved) {
       return NextResponse.json(
         {
-          error: "Please complete your profile and submit your National ID (NID) photos first.",
-          requireKyc: true,
-        },
-        { status: 400 }
-      );
-    }
-    if (kyc.status === "rejected") {
-      return NextResponse.json(
-        {
-          error: "Your NID verification was rejected. Please re-submit your NID photos in Profile.",
+          error: kycCheck.error,
+          kycStatus: kycCheck.status,
           requireKyc: true,
         },
         { status: 400 }

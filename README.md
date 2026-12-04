@@ -74,8 +74,8 @@ npm run dev
 Visit `http://localhost:3000` for the User Panel and `http://localhost:3000/admin/login` for the Admin Panel.
 
 ### 4. Admin Credentials (Default Seed)
-- **Username**: `admin`
-- **Password**: `Admin@123456`
+- **Username**: ``
+- **Password**: ``
 
 ### 5. Run Automated QA Tests
 ```bash

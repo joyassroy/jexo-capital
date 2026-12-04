@@ -702,6 +702,8 @@ export default function ProfilePage() {
               ? "Profile Verified ✓"
               : kycStatus === "pending"
               ? "Profile Under Review ⏳"
+              : kycStatus === "rejected"
+              ? "KYC Rejected — Fill Again ⚠"
               : t("complete_now")}
           </Link>
         </div>

@@ -23,6 +23,8 @@ const NotificationSchema = new Schema<INotification>(
         "wallet_approved",
         "withdrawal_rejected",
         "deposit_rejected",
+        "kyc_rejected",
+        "kyc_approved",
         "system",
       ],
       default: "system",

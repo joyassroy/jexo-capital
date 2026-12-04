@@ -22,7 +22,7 @@ interface NotificationItem {
   _id: string;
   title: string;
   message: string;
-  type: "wallet_rejected" | "wallet_approved" | "withdrawal_rejected" | "deposit_rejected" | "system";
+  type: "wallet_rejected" | "wallet_approved" | "withdrawal_rejected" | "deposit_rejected" | "kyc_rejected" | "kyc_approved" | "system";
   actionUrl?: string;
   actionText?: string;
   status: "unread" | "read";
@@ -160,9 +160,12 @@ export default function NoticePage() {
               ) : (
                 notifications.map((item) => {
                   const isRejected =
-                    item.type === "wallet_rejected" || item.type === "withdrawal_rejected";
+                    item.type === "wallet_rejected" ||
+                    item.type === "withdrawal_rejected" ||
+                    item.type === "deposit_rejected" ||
+                    item.type === "kyc_rejected";
                   const isApproved =
-                    item.type === "wallet_approved";
+                    item.type === "wallet_approved" || item.type === "kyc_approved";
 
                   return (
                     <div

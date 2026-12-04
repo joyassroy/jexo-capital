@@ -196,8 +196,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Process and upload front image
-    let finalFrontUrl = existingFrontUrl || existingKyc?.frontPictureUrl || "";
+    const isRejectedResubmission = existingKyc?.status === "rejected";
+
+    // Process and upload front image (if rejected previously, must upload fresh photos)
+    let finalFrontUrl = isRejectedResubmission
+      ? ""
+      : existingFrontUrl || existingKyc?.frontPictureUrl || "";
     if (frontPictureInput) {
       const uploadedFront = await processAndUploadImage(
         frontPictureInput,
@@ -207,8 +211,10 @@ export async function POST(req: NextRequest) {
       if (uploadedFront) finalFrontUrl = uploadedFront;
     }
 
-    // Process and upload back image
-    let finalBackUrl = existingBackUrl || existingKyc?.backPictureUrl || "";
+    // Process and upload back image (if rejected previously, must upload fresh photos)
+    let finalBackUrl = isRejectedResubmission
+      ? ""
+      : existingBackUrl || existingKyc?.backPictureUrl || "";
     if (backPictureInput) {
       const uploadedBack = await processAndUploadImage(
         backPictureInput,

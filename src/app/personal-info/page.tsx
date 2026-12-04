@@ -135,16 +135,32 @@ export default function PersonalInfoPage() {
       .then((res) => res.json())
       .then((data) => {
         if (data?.kyc) {
-          setRealName(data.kyc.realName || "");
-          setAge(String(data.kyc.age || ""));
-          setGender(data.kyc.gender || "Male");
-          setNidNumber(data.kyc.nidNumber || "");
-          setFrontPictureUrl(data.kyc.frontPictureUrl || "");
-          setBackPictureUrl(data.kyc.backPictureUrl || "");
-          setFrontPreview(data.kyc.frontPictureUrl || "");
-          setBackPreview(data.kyc.backPictureUrl || "");
-          setKycStatus(data.kyc.status || "pending");
+          const status = data.kyc.status || "pending";
+          setKycStatus(status);
           setAdminNote(data.kyc.adminNote || "");
+
+          if (status === "rejected") {
+            // Require full re-submission with fresh details and NID photos
+            setRealName("");
+            setAge("");
+            setGender("Male");
+            setNidNumber("");
+            setFrontPictureUrl("");
+            setBackPictureUrl("");
+            setFrontPreview("");
+            setBackPreview("");
+            setFrontFile(null);
+            setBackFile(null);
+          } else {
+            setRealName(data.kyc.realName || "");
+            setAge(String(data.kyc.age || ""));
+            setGender(data.kyc.gender || "Male");
+            setNidNumber(data.kyc.nidNumber || "");
+            setFrontPictureUrl(data.kyc.frontPictureUrl || "");
+            setBackPictureUrl(data.kyc.backPictureUrl || "");
+            setFrontPreview(data.kyc.frontPictureUrl || "");
+            setBackPreview(data.kyc.backPictureUrl || "");
+          }
         }
       })
       .catch(() => { })
@@ -382,7 +398,7 @@ export default function PersonalInfoPage() {
                   Verification Rejected:{" "}
                 </span>
                 <span className={isLight ? "text-rose-950 font-bold" : "text-rose-200 font-medium"}>
-                  {adminNote || "Please upload clear, legible photos of your National ID and re-submit."}
+                  {adminNote ? `${adminNote}. ` : ""}Please fill up the entire form again with valid personal details and upload clear National ID (NID) photos to unlock deposits and withdrawals.
                 </span>
               </div>
             </div>

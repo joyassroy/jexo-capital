@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { Kyc } from "@/models/Kyc";
 import { User } from "@/models/User";
+import { Notification } from "@/models/Notification";
 import { getCurrentAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -73,6 +74,29 @@ export async function PATCH(req: NextRequest) {
       kyc.adminNote = adminNote;
     }
     await kyc.save();
+
+    if (action === "reject") {
+      await Notification.create({
+        userId: kyc.userId,
+        title: "KYC Verification Rejected",
+        message: `Your KYC verification was rejected${
+          adminNote ? ` (${adminNote})` : ""
+        }. Please fill up the form again with clear, valid details and National ID (NID) photos to unlock deposit and withdrawal.`,
+        type: "kyc_rejected",
+        actionUrl: "/personal-info",
+        actionText: "Fill Up Form Again",
+      });
+    } else {
+      await Notification.create({
+        userId: kyc.userId,
+        title: "KYC Verification Approved",
+        message:
+          "Congratulations! Your KYC verification has been approved. You can now make deposits and withdrawals freely.",
+        type: "kyc_approved",
+        actionUrl: "/recharge",
+        actionText: "Go to Deposit",
+      });
+    }
 
     return NextResponse.json({
       success: true,

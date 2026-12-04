@@ -6,6 +6,7 @@ import { Setting } from "@/models/Setting";
 import { Transaction } from "@/models/Transaction";
 import { Kyc } from "@/models/Kyc";
 import { getCurrentUser, verifyPassword } from "@/lib/auth";
+import { syncUserVipWithBalance } from "@/lib/vip";
 
 export async function POST(req: NextRequest) {
   try {
@@ -271,9 +272,10 @@ export async function POST(req: NextRequest) {
     const arrivalAmountUSDT = Number((amountUSDT - chargeUSDT).toFixed(4));
     const arrivalAmountBDT = Number((amountBDT - chargeBDT).toFixed(2));
 
-    // 6. Deduct balance immediately & create records
+    // 6. Deduct balance immediately & sync VIP level
     user.balance = Number((user.balance - amountUSDT).toFixed(4));
     await user.save();
+    await syncUserVipWithBalance(user);
 
     const withdrawal = await Withdrawal.create({
       userId: user._id.toString(),

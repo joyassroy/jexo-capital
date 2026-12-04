@@ -5,6 +5,7 @@ import { Transaction } from "@/models/Transaction";
 import { Deposit } from "@/models/Deposit";
 import { Setting } from "@/models/Setting";
 import { getCurrentUser } from "@/lib/auth";
+import { getActiveVipTiers, calculateVipLevelForBalance } from "@/lib/vip";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +19,10 @@ export async function GET() {
     await connectDB();
     const currentUserId = userPayload.userId;
 
-    const [currentUser, setting] = await Promise.all([
+    const [currentUser, setting, activeTiers] = await Promise.all([
       User.findById(currentUserId),
       Setting.findOne({ key: "default_settings" }).lean(),
+      getActiveVipTiers(),
     ]);
 
     if (!currentUser) {
@@ -28,10 +30,11 @@ export async function GET() {
     }
 
     const usdtRate = setting?.usdtRateBDT || 127;
+    const autoActiveEnabled = setting?.vipAutoActiveEnabled !== false;
 
     // 1. Level 1: Users referred directly by currentUser
     const level1Users = await User.find({ referredBy: currentUserId })
-      .select("_id phone nickname referralCode totalFund balance todayOrdersCount status createdAt")
+      .select("_id phone nickname referralCode totalFund balance vipLevel todayOrdersCount status createdAt")
       .lean();
 
     const level1Ids = level1Users.map((u) => u._id.toString());
@@ -40,7 +43,7 @@ export async function GET() {
     const level2Users =
       level1Ids.length > 0
         ? await User.find({ referredBy: { $in: level1Ids } })
-            .select("_id phone nickname referralCode totalFund balance todayOrdersCount status createdAt")
+            .select("_id phone nickname referralCode totalFund balance vipLevel todayOrdersCount status createdAt")
             .lean()
         : [];
 
@@ -50,7 +53,7 @@ export async function GET() {
     const level3Users =
       level2Ids.length > 0
         ? await User.find({ referredBy: { $in: level2Ids } })
-            .select("_id phone nickname referralCode totalFund balance todayOrdersCount status createdAt")
+            .select("_id phone nickname referralCode totalFund balance vipLevel todayOrdersCount status createdAt")
             .lean()
         : [];
 
@@ -85,13 +88,17 @@ export async function GET() {
       return clean.slice(0, 3) + "****" + clean.slice(-3);
     };
 
-    // Helper: Member is active ONLY if they have made a real approved deposit (excludes free 500 Tk signup bonus)
+    // Helper: Active status on My Team strictly requires live VIP level >= 1.
+    // If a member drops back from VIP 1 to VIP 0, they are shown as Inactive.
     const mapMember = (u: any) => {
       const uId = u._id.toString();
       const depAmt = depositMap.get(uId) || 0;
       const totalDep = Math.max(depAmt, u.totalFund || 0);
       const hasDeposited = totalDep > 0;
-      const isActive = hasDeposited;
+      const liveVipLevel = autoActiveEnabled
+        ? calculateVipLevelForBalance(u.balance || 0, usdtRate, activeTiers)
+        : (u.vipLevel ?? 0);
+      const isActive = liveVipLevel >= 1;
 
       return {
         id: uId,
@@ -100,6 +107,7 @@ export async function GET() {
         referralCode: u.referralCode || "",
         hasDeposited,
         isActive,
+        vipLevel: liveVipLevel,
         depositAmount: Number(totalDep.toFixed(2)),
         balance: Number((u.balance || 0).toFixed(2)),
         joinedAt: u.createdAt
@@ -117,13 +125,13 @@ export async function GET() {
     const l3Members = level3Users.map(mapMember);
 
     const l1Total = l1Members.length;
-    const l1Active = l1Members.filter((m) => m.hasDeposited || m.isActive).length;
+    const l1Active = l1Members.filter((m) => m.isActive).length;
 
     const l2Total = l2Members.length;
-    const l2Active = l2Members.filter((m) => m.hasDeposited || m.isActive).length;
+    const l2Active = l2Members.filter((m) => m.isActive).length;
 
     const l3Total = l3Members.length;
-    const l3Active = l3Members.filter((m) => m.hasDeposited || m.isActive).length;
+    const l3Active = l3Members.filter((m) => m.isActive).length;
 
     const totalMembers = l1Total + l2Total + l3Total;
     const activeMembers = l1Active + l2Active + l3Active;
@@ -163,8 +171,9 @@ export async function GET() {
       title: { $regex: /10.*referral/i },
     });
 
+    const l1DepositedCount = l1Members.filter((m) => m.hasDeposited).length;
     const milestoneClaimed = Boolean(milestoneTx);
-    const canClaimMilestone = !milestoneClaimed && l1Active >= 10;
+    const canClaimMilestone = !milestoneClaimed && l1DepositedCount >= 10;
 
     return NextResponse.json({
       success: true,

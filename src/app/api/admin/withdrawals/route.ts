@@ -5,6 +5,7 @@ import { User } from "@/models/User";
 import { Transaction } from "@/models/Transaction";
 import { Notification } from "@/models/Notification";
 import { getCurrentAdmin } from "@/lib/auth";
+import { syncUserVipWithBalance } from "@/lib/vip";
 
 export const dynamic = "force-dynamic";
 
@@ -108,6 +109,7 @@ export async function PATCH(req: NextRequest) {
 
       user.balance += withdrawal.amount;
       await user.save();
+      await syncUserVipWithBalance(user);
 
       // Update corresponding transaction status to failed
       await Transaction.findOneAndUpdate(

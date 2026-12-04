@@ -43,6 +43,10 @@ const UserSchema = new Schema<IUser>(
       type: Number,
       default: 0,
     },
+    firstDepositUSDT: {
+      type: Number,
+      default: 0,
+    },
     fundIncome: {
       type: Number,
       default: 0,

@@ -9,6 +9,7 @@ export interface IUser {
   avatarUrl?: string;
   balance: number;
   totalFund: number;
+  firstDepositUSDT?: number;
   fundIncome: number;
   yesterdayEarnings: number;
   todayEarnings: number;

@@ -25,6 +25,7 @@ interface TeamMember {
   referralCode?: string;
   hasDeposited: boolean;
   isActive: boolean;
+  vipLevel?: number;
   depositAmount: number;
   balance: number;
   joinedAt: string;
@@ -546,7 +547,7 @@ export default function TeamPage() {
                           <div className="flex items-center gap-2.5 min-w-0">
                             <div
                               className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shrink-0 ${
-                                member.hasDeposited || member.isActive
+                                member.isActive
                                   ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-400/40"
                                   : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-white/10"
                               }`}
@@ -577,7 +578,7 @@ export default function TeamPage() {
                           </div>
 
                           <div className="shrink-0 ml-2">
-                            {member.hasDeposited || member.isActive ? (
+                            {member.isActive ? (
                               <span className="px-3 py-1 rounded-full text-[11px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 shadow-2xs flex items-center gap-1">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                 Active
@@ -661,7 +662,7 @@ export default function TeamPage() {
                           <div className="flex items-center gap-2.5 min-w-0">
                             <div
                               className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shrink-0 ${
-                                member.hasDeposited || member.isActive
+                                member.isActive
                                   ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-400/40"
                                   : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-white/10"
                               }`}
@@ -692,7 +693,7 @@ export default function TeamPage() {
                           </div>
 
                           <div className="shrink-0 ml-2">
-                            {member.hasDeposited || member.isActive ? (
+                            {member.isActive ? (
                               <span className="px-3 py-1 rounded-full text-[11px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 shadow-2xs flex items-center gap-1">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                 Active
@@ -776,7 +777,7 @@ export default function TeamPage() {
                           <div className="flex items-center gap-2.5 min-w-0">
                             <div
                               className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shrink-0 ${
-                                member.hasDeposited || member.isActive
+                                member.isActive
                                   ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-400/40"
                                   : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-white/10"
                               }`}
@@ -807,7 +808,7 @@ export default function TeamPage() {
                           </div>
 
                           <div className="shrink-0 ml-2">
-                            {member.hasDeposited || member.isActive ? (
+                            {member.isActive ? (
                               <span className="px-3 py-1 rounded-full text-[11px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 shadow-2xs flex items-center gap-1">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                 Active

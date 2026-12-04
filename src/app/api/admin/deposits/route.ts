@@ -95,6 +95,18 @@ export async function PATCH(req: NextRequest) {
       // Credit user's balance and totalFund in USDT
       user.balance = Number((user.balance + creditUSDT).toFixed(4));
       user.totalFund = Number(((user.totalFund || 0) + creditUSDT).toFixed(4));
+
+      // Check whether this is the user's first approved deposit
+      const previousApprovedDepositsCount = await Deposit.countDocuments({
+        userId: user._id.toString(),
+        status: "approved",
+        _id: { $ne: deposit._id },
+      });
+
+      const isFirstDeposit = previousApprovedDepositsCount === 0;
+      if (isFirstDeposit && (!user.firstDepositUSDT || user.firstDepositUSDT <= 0)) {
+        user.firstDepositUSDT = creditUSDT;
+      }
       await user.save();
 
       // Automatically sync and upgrade user's VIP level if new balance qualifies
@@ -119,13 +131,6 @@ export async function PATCH(req: NextRequest) {
 
       // 10% First Deposit Bonus for Direct Referrer Only
       // Only given on the user's first approved deposit! Subsequent deposits do not grant referral commission.
-      const previousApprovedDepositsCount = await Deposit.countDocuments({
-        userId: user._id.toString(),
-        status: "approved",
-        _id: { $ne: deposit._id },
-      });
-
-      const isFirstDeposit = previousApprovedDepositsCount === 0;
       deposit.isFirstDeposit = isFirstDeposit;
       await deposit.save();
 

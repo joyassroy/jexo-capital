@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { Setting } from "@/models/Setting";
 import { Transaction } from "@/models/Transaction";
+import { Deposit } from "@/models/Deposit";
 import { getCurrentUser } from "@/lib/auth";
 import { getActiveVipTiers, syncUserVipWithBalance, calculateVipLevelForBalance } from "@/lib/vip";
 import { getTodayDateStringDhaka, syncDailyOrdersAndEarnings } from "@/lib/dailyStats";
@@ -237,24 +238,41 @@ export async function POST() {
     });
 
     // 6. 3-Tier Team Cashback Sharing from Order Earnings:
-    // Only applies to VIP-1+ players who have made a real approved deposit (totalFund > 0),
-    // and strictly excludes the free signup bonus (e.g. 500 BDT) from the cashback calculation.
-    // Level 1: 10% of real-deposit order income
-    // Level 2: 5% of real-deposit order income
-    // Level 3: 3% of real-deposit order income
-    // Stored in database in upline's unclaimedCashbackRewardsUSDT for Right-Button Claiming
+    // Only applies to VIP-1+ players and strictly capped to the player's FIRST approved deposit amount only
+    // (excludes free signup bonus and excludes any 2nd/3rd/subsequent deposits).
+    // Level 1: 10%, Level 2: 5%, Level 3: 3%
     const isPlayerVipZero = (user.vipLevel ?? 0) === 0 || (tier?.level ?? 0) === 0;
-    const realDepositUSDT = user.totalFund || 0;
+    let firstDepositUSDT = user.firstDepositUSDT || 0;
+    if (firstDepositUSDT <= 0 && (user.totalFund || 0) > 0) {
+      const firstDep = await Deposit.findOne({
+        userId: user._id.toString(),
+        status: "approved",
+      })
+        .sort({ reviewedAt: 1, createdAt: 1 })
+        .select("amountUSDT amountBDT amount")
+        .lean();
+      if (firstDep) {
+        firstDepositUSDT =
+          firstDep.amountUSDT && firstDep.amountUSDT > 0
+            ? firstDep.amountUSDT
+            : Number(((firstDep.amountBDT || firstDep.amount || 0) / usdtRate).toFixed(4));
+        if (firstDepositUSDT > 0) {
+          user.firstDepositUSDT = firstDepositUSDT;
+          await user.save();
+        }
+      }
+    }
+
     const signupBonusUSDT = Number(((user.signupBonusBDT ?? 500) / usdtRate).toFixed(4));
-    const realBalanceUSDT = Math.min(
+    const eligibleBalanceUSDT = Math.min(
       Math.max(0, effectiveBalanceUSDT - signupBonusUSDT),
-      realDepositUSDT
+      firstDepositUSDT
     );
     const realShareRatio =
-      effectiveBalanceUSDT > 0 ? Math.min(1, realBalanceUSDT / effectiveBalanceUSDT) : 0;
+      effectiveBalanceUSDT > 0 ? Math.min(1, eligibleBalanceUSDT / effectiveBalanceUSDT) : 0;
     const cashbackBaseUSDT = Number((commissionUSDT * realShareRatio).toFixed(4));
 
-    if (user.referredBy && cashbackBaseUSDT > 0 && !isPlayerVipZero && realDepositUSDT > 0) {
+    if (user.referredBy && cashbackBaseUSDT > 0 && !isPlayerVipZero && firstDepositUSDT > 0) {
       try {
         const l1User = await User.findById(user.referredBy);
         if (l1User) {

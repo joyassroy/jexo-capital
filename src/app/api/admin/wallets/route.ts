@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { BankWallet } from "@/models/BankWallet";
+import { User } from "@/models/User";
 import { Notification } from "@/models/Notification";
 import { getCurrentAdmin } from "@/lib/auth";
 
@@ -17,6 +18,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status");
     const type = searchParams.get("type");
+    const search = searchParams.get("search")?.trim();
 
     const query: Record<string, unknown> = {};
     if (status && status !== "all") {
@@ -24,6 +26,25 @@ export async function GET(req: NextRequest) {
     }
     if (type && type !== "all") {
       query.bankType = type;
+    }
+    if (search) {
+      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(escaped, "i");
+      const matchedUsers = await User.find({
+        $or: [{ phone: regex }, { nickname: regex }],
+      })
+        .select("_id")
+        .lean();
+      const matchedUserIds = matchedUsers.map((u) => u._id.toString());
+
+      query.$or = [
+        { userPhone: regex },
+        { userNickname: regex },
+        { realName: regex },
+        { accountNumber: regex },
+        { usdtAddress: regex },
+        ...(matchedUserIds.length > 0 ? [{ userId: { $in: matchedUserIds } }] : []),
+      ];
     }
 
     const wallets = await BankWallet.find(query).sort({ updatedAt: -1 });

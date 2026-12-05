@@ -12,6 +12,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock,
+  Search,
 } from "lucide-react";
 
 interface WalletItem {
@@ -34,6 +35,8 @@ export default function AdminWalletsPage() {
   const [wallets, setWallets] = useState<WalletItem[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
+  const [searchInput, setSearchInput] = useState<string>("");
+  const [appliedSearch, setAppliedSearch] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
@@ -41,9 +44,17 @@ export default function AdminWalletsPage() {
   const [rejectModalWallet, setRejectModalWallet] = useState<WalletItem | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
 
-  const fetchWallets = () => {
+  const fetchWallets = (searchOverride?: string) => {
+    const querySearch = searchOverride !== undefined ? searchOverride : appliedSearch;
     setLoading(true);
-    fetch(`/api/admin/wallets?status=${statusFilter}&type=${typeFilter}`)
+    const params = new URLSearchParams({
+      status: statusFilter,
+      type: typeFilter,
+    });
+    if (querySearch.trim()) {
+      params.set("search", querySearch.trim());
+    }
+    fetch(`/api/admin/wallets?${params.toString()}`)
       .then((res) => res.json())
       .then((data) => {
         if (data?.wallets) setWallets(data.wallets);
@@ -54,7 +65,24 @@ export default function AdminWalletsPage() {
 
   useEffect(() => {
     fetchWallets();
-  }, [statusFilter, typeFilter]);
+  }, [statusFilter, typeFilter, appliedSearch]);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchInput.trim();
+    if (trimmed === appliedSearch) {
+      fetchWallets(trimmed);
+    } else {
+      setAppliedSearch(trimmed);
+    }
+  };
+
+  const handleClearSearch = () => {
+    setSearchInput("");
+    if (appliedSearch !== "") {
+      setAppliedSearch("");
+    }
+  };
 
   const handleApprove = async (walletId: string) => {
     if (!confirm("Approve and verify this wallet address?")) return;
@@ -146,13 +174,28 @@ export default function AdminWalletsPage() {
   };
 
   const pendingCount = wallets.filter((w) => w.status === "pending").length;
+  const searchLower = searchInput.trim().toLowerCase();
+  const filteredWallets = searchLower
+    ? wallets.filter((w) =>
+        [
+          w.userPhone,
+          w.userNickname,
+          w.realName,
+          w.accountNumber,
+          w.usdtAddress,
+          w.userId,
+        ]
+          .filter(Boolean)
+          .some((field) => String(field).toLowerCase().includes(searchLower))
+      )
+    : wallets;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight flex flex-wrap items-center gap-2">
             <span>Bank & Wallets Verification Queue</span>
             {pendingCount > 0 && (
               <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-bold">
@@ -166,7 +209,7 @@ export default function AdminWalletsPage() {
         </div>
 
         <button
-          onClick={fetchWallets}
+          onClick={() => fetchWallets()}
           disabled={loading}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition-all self-start sm:self-auto"
         >
@@ -175,9 +218,48 @@ export default function AdminWalletsPage() {
         </button>
       </div>
 
+      {/* Search Bar */}
+      <form
+        onSubmit={handleSearchSubmit}
+        className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+      >
+        <div className="relative flex-1">
+          <Search
+            size={16}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+          />
+          <input
+            type="text"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search by user name, phone number, account or USDT address..."
+            className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#1E293B] border border-slate-700/80 text-xs sm:text-sm text-white placeholder:text-slate-400 outline-none focus:border-blue-500 transition-colors"
+          />
+          {searchInput && (
+            <button
+              type="button"
+              onClick={handleClearSearch}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/60"
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-md transition-all disabled:opacity-50 shrink-0"
+        >
+          <Search size={15} />
+          <span>Search</span>
+        </button>
+      </form>
+
       {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           {["all", "pending", "approved", "rejected"].map((st) => (
             <button
               key={st}
@@ -193,7 +275,7 @@ export default function AdminWalletsPage() {
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {["all", "USDT-BEP20", "bKash", "Nagad"].map((tp) => (
             <button
               key={tp}
@@ -210,8 +292,158 @@ export default function AdminWalletsPage() {
         </div>
       </div>
 
-      {/* Wallets Table */}
-      <div className="bg-[#1E293B] border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+      {/* Mobile Cards View */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="bg-[#1E293B] border border-slate-800 rounded-2xl p-8 text-center text-slate-400 text-sm">
+            <RefreshCw className="animate-spin inline mr-2" size={18} />
+            Loading wallets...
+          </div>
+        ) : filteredWallets.length === 0 ? (
+          <div className="bg-[#1E293B] border border-slate-800 rounded-2xl p-8 text-center text-slate-400 text-sm">
+            No wallet bindings found for this filter.
+          </div>
+        ) : (
+          filteredWallets.map((w) => {
+            const isBep20 = w.bankType === "USDT-BEP20";
+            const address = isBep20 ? w.usdtAddress : w.accountNumber;
+
+            return (
+              <div
+                key={w._id}
+                className="bg-[#1E293B] border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-bold text-white text-sm truncate">
+                      {w.userPhone || "User"}
+                    </div>
+                    <div className="text-xs text-slate-400 font-mono truncate">
+                      {w.userNickname || w.userId.slice(-6)}
+                    </div>
+                  </div>
+                  {w.status === "approved" ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-bold shrink-0">
+                      <CheckCircle2 size={12} /> Verified
+                    </span>
+                  ) : w.status === "rejected" ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/30 text-xs font-bold shrink-0">
+                      <AlertCircle size={12} /> Rejected
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-bold animate-pulse shrink-0">
+                      <Clock size={12} /> Pending
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  {isBep20 ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-black">
+                      <Coins size={12} className="shrink-0" />
+                      <span>USDT (BEP-20)</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-400 border border-pink-500/30 font-bold">
+                      <Building2 size={12} className="shrink-0" />
+                      <span>{w.bankType}</span>
+                    </span>
+                  )}
+                  <span className="text-slate-400">
+                    {new Date(w.createdAt).toLocaleString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                </div>
+
+                <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                  <div className="text-xs text-slate-400">
+                    Real Name: <span className="font-bold text-white">{w.realName}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-semibold text-slate-200 break-all select-all">
+                      {address}
+                    </span>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {address && (
+                        <button
+                          onClick={() => copyToClipboard(address)}
+                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
+                          title="Copy"
+                        >
+                          <Copy size={13} />
+                        </button>
+                      )}
+                      {isBep20 && address && (
+                        <a
+                          href={`https://bscscan.com/address/${address}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400"
+                          title="View on BscScan"
+                        >
+                          <ExternalLink size={13} />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {w.rejectionReason && (
+                  <div className="text-[11px] text-rose-400 bg-rose-500/10 p-2 rounded-xl border border-rose-500/20">
+                    <strong>Reason:</strong> {w.rejectionReason}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {w.status !== "approved" && (
+                    <button
+                      onClick={() => handleApprove(w._id)}
+                      disabled={actionLoading === w._id}
+                      className="flex-1 min-w-[90px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1 transition-all disabled:opacity-50"
+                    >
+                      <Check size={13} />
+                      <span>Verify</span>
+                    </button>
+                  )}
+
+                  {w.status !== "rejected" && (
+                    <button
+                      onClick={() => {
+                        setRejectModalWallet(w);
+                        setRejectionReason(
+                          w.bankType === "USDT-BEP20"
+                            ? "Invalid BEP-20 address format. Please re-check your Binance Smart Chain wallet address."
+                            : "Account number could not be verified."
+                        );
+                      }}
+                      disabled={actionLoading === w._id}
+                      className="flex-1 min-w-[90px] px-3 py-2 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center gap-1 transition-all disabled:opacity-50"
+                    >
+                      <X size={13} />
+                      <span>Reject</span>
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() => handleUnlock(w._id, w.bankType)}
+                    disabled={actionLoading === w._id}
+                    className="flex-1 min-w-[90px] px-3 py-2 rounded-xl bg-amber-600/80 hover:bg-amber-600 text-white text-xs font-bold flex items-center justify-center gap-1 transition-all disabled:opacity-50"
+                  >
+                    <span>Unlock</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Wallets Table */}
+      <div className="hidden md:block bg-[#1E293B] border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[880px] text-left text-sm">
             <thead className="bg-slate-900/60 text-slate-400 text-xs uppercase font-extrabold border-b border-slate-800 whitespace-nowrap">
@@ -233,14 +465,14 @@ export default function AdminWalletsPage() {
                     Loading wallets...
                   </td>
                 </tr>
-              ) : wallets.length === 0 ? (
+              ) : filteredWallets.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="p-8 text-center text-slate-400">
                     No wallet bindings found for this filter.
                   </td>
                 </tr>
               ) : (
-                wallets.map((w) => {
+                filteredWallets.map((w) => {
                   const isBep20 = w.bankType === "USDT-BEP20";
                   const address = isBep20 ? w.usdtAddress : w.accountNumber;
 

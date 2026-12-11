@@ -2,6 +2,7 @@ import { connectDB } from "./mongodb";
 import { Setting } from "@/models/Setting";
 import { Admin } from "@/models/Admin";
 import { hashPassword } from "./auth";
+import crypto from "node:crypto";
 
 let isInitialized = false;
 
@@ -51,9 +52,10 @@ export async function ensureDbInitialized() {
     const adminCount = await Admin.countDocuments();
 
     if (adminCount === 0) {
-      const adminUsername = process.env.INITIAL_ADMIN_USERNAME || "admin";
-      const adminEmail = process.env.INITIAL_ADMIN_EMAIL || "admin@jexocapital.com";
-      const adminPassword = process.env.INITIAL_ADMIN_PASSWORD || "Admin@123456";
+      const adminUsername = process.env.INITIAL_ADMIN_USERNAME || "superadmin";
+      const adminEmail = process.env.INITIAL_ADMIN_EMAIL || "admin@localhost.localdomain";
+      const adminPassword =
+        process.env.INITIAL_ADMIN_PASSWORD || crypto.randomBytes(16).toString("hex");
       const passwordHash = await hashPassword(adminPassword);
       await Admin.create({
         username: adminUsername,

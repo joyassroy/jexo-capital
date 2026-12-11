@@ -70,7 +70,7 @@ export default function AdminLoginPage() {
               <User size={18} className="text-slate-400 mr-2.5 flex-shrink-0" />
               <input
                 type="text"
-                placeholder="admin or admin@jexocapital.com"
+                placeholder="Enter admin username or email"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 className="w-full bg-transparent text-sm text-white placeholder-slate-500 outline-none font-medium"
@@ -106,8 +106,7 @@ export default function AdminLoginPage() {
         </form>
 
         <div className="mt-8 text-center text-[11px] text-slate-500">
-          Default: <span className="text-slate-300 font-mono">admin</span> /{" "}
-          <span className="text-slate-300 font-mono">Admin@123456</span>
+          Authorized administrators only.
         </div>
       </div>
     </div>

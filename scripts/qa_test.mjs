@@ -39,15 +39,20 @@ async function runQATests() {
 
     const db = mongoose.connection.db;
 
-    // Test 2: Admin Existence and Credentials
+    // Test 2: Admin Existence and Permissions
     console.log("\n[TEST 2] Verifying Admin Account & Permissions...");
     const adminsCol = db.collection("admins");
-    const admin = await adminsCol.findOne({ username: "admin" });
-    assert(!!admin, "Superadmin account 'admin' exists");
+    const admin = await adminsCol.findOne({});
+    assert(!!admin, "Admin account exists");
     if (admin) {
-      const isPasswordMatch = await bcrypt.compare("Admin@123456", admin.passwordHash);
-      assert(isPasswordMatch, "Superadmin credentials 'Admin@123456' verify successfully");
-      assert(admin.role === "superadmin", "Admin has 'superadmin' role");
+      if (process.env.INITIAL_ADMIN_PASSWORD) {
+        const isPasswordMatch = await bcrypt.compare(
+          process.env.INITIAL_ADMIN_PASSWORD,
+          admin.passwordHash
+        );
+        assert(isPasswordMatch, "Admin password hash verifies against env");
+      }
+      assert(admin.role === "superadmin" || admin.role === "admin", "Admin has valid role");
     }
 
     // Test 3: System Settings & Financial Configuration

@@ -1,15 +1,31 @@
+import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
+import { connectDB } from "./mongodb";
+import { Admin } from "@/models/Admin";
+import { USER_COOKIE_NAME, ADMIN_COOKIE_NAME } from "./constants";
 
-const USER_JWT_SECRET =
-  process.env.USER_JWT_SECRET || "zexo_user_super_secret_jwt_key_2026_xyz";
-const ADMIN_JWT_SECRET =
-  process.env.ADMIN_JWT_SECRET || "zexo_admin_super_secret_jwt_key_2026_abc";
+export { USER_COOKIE_NAME, ADMIN_COOKIE_NAME };
 
-export const USER_COOKIE_NAME = "zexo_user_session";
-export const ADMIN_COOKIE_NAME = "zexo_admin_session";
+function deriveJwtSecret(envSecret: string | undefined, scope: "user" | "admin"): string {
+  const clean = envSecret?.trim();
+  // Never trust legacy leaked default prefixes
+  if (clean && !clean.startsWith("zexo_")) {
+    return `${clean}:${scope}:v2`;
+  }
+  const dbSecret = process.env.MONGODB_URI || "local_jexo_dev_only";
+  return crypto.createHmac("sha256", dbSecret).update(`jexo_${scope}_jwt_v2`).digest("hex");
+}
+
+function getUserJwtSecret(): string {
+  return deriveJwtSecret(process.env.USER_JWT_SECRET, "user");
+}
+
+function getAdminJwtSecret(): string {
+  return deriveJwtSecret(process.env.ADMIN_JWT_SECRET, "admin");
+}
 
 export interface UserTokenPayload {
   userId: string;
@@ -23,6 +39,7 @@ export interface AdminTokenPayload {
   username: string;
   role: "superadmin" | "admin" | "support";
   permissions: string[];
+  tokenVersion?: number;
 }
 
 // Password utilities
@@ -38,7 +55,7 @@ export async function verifyPassword(
   return bcrypt.compare(password, hashed);
 }
 
-// Generate unique referral code (e.g., 6 digits like 125675 or uppercase chars)
+// Generate unique referral code (6 digits)
 export function generateReferralCode(): string {
   const chars = "0123456789";
   let result = "";
@@ -50,14 +67,14 @@ export function generateReferralCode(): string {
 
 // User JWT functions
 export function signUserToken(payload: UserTokenPayload, rememberMe = true): string {
-  return jwt.sign(payload, USER_JWT_SECRET, {
+  return jwt.sign(payload, getUserJwtSecret(), {
     expiresIn: rememberMe ? "30d" : "1d",
   });
 }
 
 export function verifyUserToken(token: string): UserTokenPayload | null {
   try {
-    return jwt.verify(token, USER_JWT_SECRET) as UserTokenPayload;
+    return jwt.verify(token, getUserJwtSecret()) as UserTokenPayload;
   } catch {
     return null;
   }
@@ -65,14 +82,14 @@ export function verifyUserToken(token: string): UserTokenPayload | null {
 
 // Admin JWT functions
 export function signAdminToken(payload: AdminTokenPayload): string {
-  return jwt.sign(payload, ADMIN_JWT_SECRET, {
+  return jwt.sign(payload, getAdminJwtSecret(), {
     expiresIn: "7d",
   });
 }
 
 export function verifyAdminToken(token: string): AdminTokenPayload | null {
   try {
-    return jwt.verify(token, ADMIN_JWT_SECRET) as AdminTokenPayload;
+    return jwt.verify(token, getAdminJwtSecret()) as AdminTokenPayload;
   } catch {
     return null;
   }
@@ -86,12 +103,36 @@ export async function getCurrentUser(): Promise<UserTokenPayload | null> {
   return verifyUserToken(token);
 }
 
-// Server Component / API helper to get current admin from cookies
+// Server Component / API helper to get current admin from cookies AND verify live DB tokenVersion
 export async function getCurrentAdmin(): Promise<AdminTokenPayload | null> {
   const cookieStore = cookies();
   const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
   if (!token) return null;
-  return verifyAdminToken(token);
+  const payload = verifyAdminToken(token);
+  if (!payload || !payload.adminId) return null;
+
+  try {
+    await connectDB();
+    const admin = await Admin.findById(payload.adminId)
+      .select("username role permissions tokenVersion")
+      .lean();
+    if (!admin) return null;
+
+    const currentVersion = admin.tokenVersion ?? 1;
+    if ((payload.tokenVersion ?? 1) !== currentVersion) {
+      return null;
+    }
+
+    return {
+      adminId: admin._id.toString(),
+      username: admin.username,
+      role: admin.role,
+      permissions: admin.permissions,
+      tokenVersion: currentVersion,
+    };
+  } catch {
+    return null;
+  }
 }
 
 // Request header token extractor (for Edge middleware / API routes)
@@ -106,4 +147,3 @@ export function getAdminTokenFromRequest(req: NextRequest): AdminTokenPayload | 
   if (!token) return null;
   return verifyAdminToken(token);
 }
-

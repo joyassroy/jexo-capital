@@ -28,6 +28,7 @@ export default function AdminLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
 
   // Enforce dark mode on document element when inside admin panel
   React.useEffect(() => {
@@ -40,9 +41,47 @@ export default function AdminLayout({
     body.classList.add("dark");
   }, [pathname]);
 
+  // Verify live admin session with backend (checks JWT + DB tokenVersion)
+  React.useEffect(() => {
+    if (pathname === "/admin/login") {
+      setAuthChecked(true);
+      return;
+    }
+
+    let cancelled = false;
+    fetch("/api/admin/me", { cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Unauthorized");
+        }
+        return res.json();
+      })
+      .then(() => {
+        if (!cancelled) setAuthChecked(true);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setAuthChecked(false);
+          router.replace("/admin/login");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname, router]);
+
   // If on admin login page, render children directly without dashboard chrome
   if (pathname === "/admin/login") {
     return <>{children}</>;
+  }
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen bg-[#0F172A] text-slate-300 flex items-center justify-center text-xs font-bold">
+        Verifying admin session...
+      </div>
+    );
   }
 
   const handleLogout = async () => {

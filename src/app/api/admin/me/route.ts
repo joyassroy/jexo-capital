@@ -8,6 +8,7 @@ import {
 } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Admin } from "@/models/Admin";
+import { LEGACY_ADMIN_COOKIE_NAME } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -15,13 +16,19 @@ export async function GET() {
   try {
     const adminPayload = await getCurrentAdmin();
     if (!adminPayload) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      const res = NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      res.cookies.delete(ADMIN_COOKIE_NAME);
+      res.cookies.delete(LEGACY_ADMIN_COOKIE_NAME);
+      return res;
     }
 
     await connectDB();
     const admin = await Admin.findById(adminPayload.adminId).select("-passwordHash");
     if (!admin) {
-      return NextResponse.json({ error: "Admin not found" }, { status: 404 });
+      const res = NextResponse.json({ error: "Admin not found" }, { status: 404 });
+      res.cookies.delete(ADMIN_COOKIE_NAME);
+      res.cookies.delete(LEGACY_ADMIN_COOKIE_NAME);
+      return res;
     }
 
     return NextResponse.json({
@@ -121,14 +128,17 @@ export async function PATCH(req: NextRequest) {
 
     admin.username = trimmedUsername;
     admin.email = trimmedEmail;
+    // Increment tokenVersion so all other logged-in admin sessions are immediately invalidated
+    admin.tokenVersion = (admin.tokenVersion || 1) + 1;
     await admin.save();
 
-    // Refresh admin JWT cookie with updated username
+    // Refresh admin JWT cookie with updated username and tokenVersion
     const token = signAdminToken({
       adminId: admin._id.toString(),
       username: admin.username,
       role: admin.role,
       permissions: admin.permissions,
+      tokenVersion: admin.tokenVersion,
     });
 
     const response = NextResponse.json({

@@ -7,6 +7,7 @@ import {
   signAdminToken,
   ADMIN_COOKIE_NAME,
 } from "@/lib/auth";
+import { LEGACY_ADMIN_COOKIE_NAME } from "@/lib/constants";
 
 export async function POST(req: NextRequest) {
   try {
@@ -50,6 +51,7 @@ export async function POST(req: NextRequest) {
       username: admin.username,
       role: admin.role,
       permissions: admin.permissions,
+      tokenVersion: admin.tokenVersion ?? 1,
     });
 
     const response = NextResponse.json({
@@ -64,6 +66,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    response.cookies.delete(LEGACY_ADMIN_COOKIE_NAME);
     response.cookies.set({
       name: ADMIN_COOKIE_NAME,
       value: token,

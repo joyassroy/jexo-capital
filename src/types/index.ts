@@ -38,6 +38,7 @@ export interface IAdmin {
   passwordHash: string;
   role: "superadmin" | "admin" | "support";
   permissions: string[];
+  tokenVersion?: number;
   createdAt: Date;
 }
 

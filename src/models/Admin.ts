@@ -29,6 +29,10 @@ const AdminSchema = new Schema<IAdmin>(
       type: [String],
       default: ["deposits", "withdrawals", "users", "settings"],
     },
+    tokenVersion: {
+      type: Number,
+      default: 1,
+    },
   },
   {
     timestamps: true,

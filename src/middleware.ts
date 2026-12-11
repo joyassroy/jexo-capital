@@ -1,6 +1,28 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { USER_COOKIE_NAME, ADMIN_COOKIE_NAME } from "./lib/constants";
+import {
+  USER_COOKIE_NAME,
+  ADMIN_COOKIE_NAME,
+  LEGACY_USER_COOKIE_NAME,
+  LEGACY_ADMIN_COOKIE_NAME,
+} from "./lib/constants";
+
+function hasLiveJwtShape(token?: string): boolean {
+  if (!token) return false;
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+  try {
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded)) as { exp?: number };
+    if (typeof payload.exp === "number" && payload.exp * 1000 <= Date.now()) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export function middleware(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
@@ -17,20 +39,28 @@ export function middleware(request: NextRequest) {
 
   // 1. Admin Routes Protection
   if (pathname.startsWith("/admin")) {
-    const adminToken = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+    const rawAdminToken = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+    const adminTokenValid = hasLiveJwtShape(rawAdminToken);
+    const hasLegacyAdminCookie = request.cookies.has(LEGACY_ADMIN_COOKIE_NAME);
     const isLoginPage = pathname === "/admin/login";
 
-    if (!adminToken && !isLoginPage) {
+    if (!adminTokenValid && !isLoginPage) {
       const url = new URL("/admin/login", request.url);
       url.searchParams.set("from", pathname);
-      return NextResponse.redirect(url);
+      const res = NextResponse.redirect(url);
+      if (rawAdminToken) res.cookies.delete(ADMIN_COOKIE_NAME);
+      if (hasLegacyAdminCookie) res.cookies.delete(LEGACY_ADMIN_COOKIE_NAME);
+      return res;
     }
 
-    if (adminToken && isLoginPage) {
+    if (adminTokenValid && isLoginPage) {
       return NextResponse.redirect(new URL("/admin/dashboard", request.url));
     }
 
-    return NextResponse.next();
+    const res = NextResponse.next();
+    if (hasLegacyAdminCookie) res.cookies.delete(LEGACY_ADMIN_COOKIE_NAME);
+    if (rawAdminToken && !adminTokenValid) res.cookies.delete(ADMIN_COOKIE_NAME);
+    return res;
   }
 
   // 2. Public routes accessible without authentication
@@ -42,14 +72,17 @@ export function middleware(request: NextRequest) {
     pathname === "/company-info" ||
     pathname === "/faq";
 
-  const userToken = request.cookies.get(USER_COOKIE_NAME)?.value;
+  const rawUserToken = request.cookies.get(USER_COOKIE_NAME)?.value;
+  const userTokenValid = hasLiveJwtShape(rawUserToken);
+  const hasLegacyUserCookie = request.cookies.has(LEGACY_USER_COOKIE_NAME);
 
   // 3. New / Unauthenticated User Gate
-  // Any user without active session MUST first login or register to enter the website
-  if (!userToken) {
-    // If already on a public auth route, allow them to view it
+  if (!userTokenValid) {
     if (isPublicAuthRoute) {
-      return NextResponse.next();
+      const res = NextResponse.next();
+      if (hasLegacyUserCookie) res.cookies.delete(LEGACY_USER_COOKIE_NAME);
+      if (rawUserToken) res.cookies.delete(USER_COOKIE_NAME);
+      return res;
     }
 
     // Check if user arrived via an invitation/referral link
@@ -64,7 +97,10 @@ export function middleware(request: NextRequest) {
     if (refCode) {
       const registerUrl = new URL("/register", request.url);
       registerUrl.searchParams.set("ref", refCode);
-      return NextResponse.redirect(registerUrl);
+      const res = NextResponse.redirect(registerUrl);
+      if (hasLegacyUserCookie) res.cookies.delete(LEGACY_USER_COOKIE_NAME);
+      if (rawUserToken) res.cookies.delete(USER_COOKIE_NAME);
+      return res;
     }
 
     // Redirect all unauthenticated visitors directly to /login
@@ -72,28 +108,24 @@ export function middleware(request: NextRequest) {
     if (pathname !== "/") {
       loginUrl.searchParams.set("redirect", pathname);
     }
-    return NextResponse.redirect(loginUrl);
+    const res = NextResponse.redirect(loginUrl);
+    if (hasLegacyUserCookie) res.cookies.delete(LEGACY_USER_COOKIE_NAME);
+    if (rawUserToken) res.cookies.delete(USER_COOKIE_NAME);
+    return res;
   }
 
   // 4. Logged-in user visiting /login or /register redirects to Home /
-  if (userToken && (pathname === "/login" || pathname === "/register")) {
+  if (userTokenValid && (pathname === "/login" || pathname === "/register")) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
-  return NextResponse.next();
+  const res = NextResponse.next();
+  if (hasLegacyUserCookie) res.cookies.delete(LEGACY_USER_COOKIE_NAME);
+  return res;
 }
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except:
-     * - api routes (/api/*)
-     * - _next/static (static build files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - manifest.json
-     * - static image/asset extensions
-     */
     "/((?!api|_next/static|_next/image|favicon.ico|manifest.json|sitemap.xml|robots.txt|sw.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|ttf|woff|woff2)$).*)",
   ],
 };

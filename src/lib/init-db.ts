@@ -47,16 +47,13 @@ export async function ensureDbInitialized() {
       console.log("Default Jexo settings seeded.");
     }
 
-    // 2. Ensure initial Admin account exists
-    const adminUsername = process.env.INITIAL_ADMIN_USERNAME || "admin";
-    const adminEmail = process.env.INITIAL_ADMIN_EMAIL || "admin@jexocapital.com";
-    const adminPassword = process.env.INITIAL_ADMIN_PASSWORD || "Admin@123456";
+    // 2. Ensure initial Admin account exists ONLY when Admin collection is completely empty
+    const adminCount = await Admin.countDocuments();
 
-    const existingAdmin = await Admin.findOne({
-      $or: [{ username: adminUsername }, { email: adminEmail }],
-    });
-
-    if (!existingAdmin) {
+    if (adminCount === 0) {
+      const adminUsername = process.env.INITIAL_ADMIN_USERNAME || "admin";
+      const adminEmail = process.env.INITIAL_ADMIN_EMAIL || "admin@jexocapital.com";
+      const adminPassword = process.env.INITIAL_ADMIN_PASSWORD || "Admin@123456";
       const passwordHash = await hashPassword(adminPassword);
       await Admin.create({
         username: adminUsername,
@@ -65,7 +62,7 @@ export async function ensureDbInitialized() {
         role: "superadmin",
         permissions: ["all", "deposits", "withdrawals", "users", "settings", "kyc"],
       });
-      console.log(`Initial Admin seeded: ${adminUsername} / ${adminPassword}`);
+      console.log(`Initial Admin seeded: ${adminUsername}`);
     }
 
     isInitialized = true;

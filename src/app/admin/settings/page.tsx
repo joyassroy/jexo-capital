@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Save, AlertCircle, CheckCircle2, Upload, QrCode, Trash2, Image as ImageIcon, RotateCcw, Loader2, User, Plus } from "lucide-react";
+import { Save, AlertCircle, CheckCircle2, Upload, QrCode, Trash2, Image as ImageIcon, RotateCcw, Loader2, User, Plus, ShieldCheck, Eye, EyeOff } from "lucide-react";
 
 interface GatewayAccountItem {
   number: string;
@@ -46,6 +46,18 @@ export default function AdminSettingsPage() {
   const [savingGateways, setSavingGateways] = useState(false);
   const [gatewaySavedMsg, setGatewaySavedMsg] = useState("");
   const [message, setMessage] = useState("");
+
+  // Admin Credentials State
+  const [adminUsername, setAdminUsername] = useState("");
+  const [adminEmail, setAdminEmail] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrentPw, setShowCurrentPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [savingCredentials, setSavingCredentials] = useState(false);
+  const [credError, setCredError] = useState("");
+  const [credSuccess, setCredSuccess] = useState("");
 
   useEffect(() => {
     fetch("/api/admin/settings")
@@ -106,7 +118,71 @@ export default function AdminSettingsPage() {
         setLoading(false);
       })
       .catch(() => setLoading(false));
+
+    fetch("/api/admin/me")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.admin) {
+          setAdminUsername(data.admin.username || "");
+          setAdminEmail(data.admin.email || "");
+        }
+      })
+      .catch(() => {});
   }, []);
+
+  const handleSaveAdminCredentials = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCredError("");
+    setCredSuccess("");
+
+    if (!currentPassword) {
+      setCredError("Please enter your current password to save changes.");
+      return;
+    }
+
+    if (newPassword && newPassword.length < 6) {
+      setCredError("New password must be at least 6 characters.");
+      return;
+    }
+
+    if (newPassword && newPassword !== confirmPassword) {
+      setCredError("New password and confirm password do not match.");
+      return;
+    }
+
+    setSavingCredentials(true);
+    try {
+      const res = await fetch("/api/admin/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword,
+          newUsername: adminUsername,
+          newEmail: adminEmail,
+          newPassword: newPassword || undefined,
+          confirmPassword: confirmPassword || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setCredError(data.error || "Failed to update admin credentials.");
+      } else {
+        setCredSuccess(data.message || "Admin credentials updated successfully!");
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+        if (data.admin) {
+          setAdminUsername(data.admin.username || adminUsername);
+          setAdminEmail(data.admin.email || adminEmail);
+        }
+        setTimeout(() => setCredSuccess(""), 4000);
+      }
+    } catch {
+      setCredError("Network error while updating credentials.");
+    } finally {
+      setSavingCredentials(false);
+    }
+  };
 
   const handleQrUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -316,6 +392,135 @@ export default function AdminSettingsPage() {
           <span>{message}</span>
         </div>
       )}
+
+      {/* Admin Account Credentials Card */}
+      <form
+        onSubmit={handleSaveAdminCredentials}
+        className="p-5 sm:p-6 rounded-2xl bg-[#1E293B] border border-slate-800 space-y-4"
+      >
+        <div className="flex items-center gap-2 pb-2 border-b border-slate-800">
+          <ShieldCheck size={18} className="text-amber-400 shrink-0" />
+          <div>
+            <h2 className="text-sm font-extrabold text-amber-400 uppercase tracking-wider">
+              Admin Login ID &amp; Password Security
+            </h2>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              Change your admin login username/ID, email, or password anytime.
+            </p>
+          </div>
+        </div>
+
+        {credError && (
+          <div className="p-3 bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold rounded-xl flex items-center gap-2">
+            <AlertCircle size={16} className="shrink-0" />
+            <span>{credError}</span>
+          </div>
+        )}
+
+        {credSuccess && (
+          <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold rounded-xl flex items-center gap-2">
+            <CheckCircle2 size={16} className="shrink-0" />
+            <span>{credSuccess}</span>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-300 mb-1">
+              Admin Username / Login ID
+            </label>
+            <input
+              type="text"
+              value={adminUsername}
+              onChange={(e) => setAdminUsername(e.target.value)}
+              placeholder="Enter admin username"
+              required
+              className="w-full px-4 py-2.5 rounded-xl bg-[#0F172A] border border-slate-700 text-sm text-white outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-300 mb-1">
+              Admin Email
+            </label>
+            <input
+              type="email"
+              value={adminEmail}
+              onChange={(e) => setAdminEmail(e.target.value)}
+              placeholder="Enter admin email"
+              required
+              className="w-full px-4 py-2.5 rounded-xl bg-[#0F172A] border border-slate-700 text-sm text-white outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="block text-xs font-semibold text-slate-300 mb-1">
+              Current Password <span className="text-rose-400">*</span>
+            </label>
+            <div className="relative">
+              <input
+                type={showCurrentPw ? "text" : "password"}
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                placeholder="Enter current password to confirm changes"
+                required
+                className="w-full px-4 pr-10 py-2.5 rounded-xl bg-[#0F172A] border border-slate-700 text-sm text-white outline-none focus:border-amber-500"
+              />
+              <button
+                type="button"
+                onClick={() => setShowCurrentPw(!showCurrentPw)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              >
+                {showCurrentPw ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-300 mb-1">
+              New Password <span className="text-slate-500 font-normal">(optional)</span>
+            </label>
+            <div className="relative">
+              <input
+                type={showNewPw ? "text" : "password"}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Leave blank to keep existing password"
+                className="w-full px-4 pr-10 py-2.5 rounded-xl bg-[#0F172A] border border-slate-700 text-sm text-white outline-none focus:border-amber-500"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPw(!showNewPw)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              >
+                {showNewPw ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-300 mb-1">
+              Confirm New Password
+            </label>
+            <input
+              type={showNewPw ? "text" : "password"}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Re-enter new password"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#0F172A] border border-slate-700 text-sm text-white outline-none focus:border-amber-500"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={savingCredentials}
+          className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+        >
+          <ShieldCheck size={16} />
+          <span>{savingCredentials ? "Updating..." : "Update Admin ID & Password"}</span>
+        </button>
+      </form>
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Payment Gateways Card */}

@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { Setting } from "@/models/Setting";
 import { getCurrentAdmin } from "@/lib/auth";
-import { getTodayBDDate, normalizeGatewayAccounts } from "@/lib/gateway-rotation";
-import { GatewayAccount } from "@/types";
+import { normalizeGatewayAccounts } from "@/lib/gateway-rotation";
 
 export const dynamic = "force-dynamic";
 
@@ -60,53 +59,9 @@ export async function PUT(req: NextRequest) {
       setting = new Setting({ key: "default_settings" });
     }
 
-    // Update fields
-    const today = getTodayBDDate();
-    if (Array.isArray(body.bkashAccounts)) {
-      const cleanedBkash: GatewayAccount[] = body.bkashAccounts
-        .filter((a: Partial<GatewayAccount>) => a && typeof a.number === "string" && a.number.trim() !== "")
-        .map((a: Partial<GatewayAccount>) => ({
-          number: (a.number || "").trim(),
-          type: a.type === "merchant" ? "merchant" : "personal",
-          dailyLimitBDT: Math.max(0, Number(a.dailyLimitBDT ?? 25000)),
-          usedTodayBDT: Math.max(0, Number(a.usedTodayBDT ?? 0)),
-          lastResetDate: a.lastResetDate || today,
-          isActive: a.isActive !== false,
-        }));
-      setting.bkashAccounts = cleanedBkash;
-      const firstActive = cleanedBkash.find((a) => a.isActive) || cleanedBkash[0];
-      if (firstActive) {
-        setting.bkashNumber = firstActive.number;
-        setting.bkashType = firstActive.type;
-      }
-    }
-    if (Array.isArray(body.nagadAccounts)) {
-      const cleanedNagad: GatewayAccount[] = body.nagadAccounts
-        .filter((a: Partial<GatewayAccount>) => a && typeof a.number === "string" && a.number.trim() !== "")
-        .map((a: Partial<GatewayAccount>) => ({
-          number: (a.number || "").trim(),
-          type: a.type === "merchant" ? "merchant" : "personal",
-          dailyLimitBDT: Math.max(0, Number(a.dailyLimitBDT ?? 25000)),
-          usedTodayBDT: Math.max(0, Number(a.usedTodayBDT ?? 0)),
-          lastResetDate: a.lastResetDate || today,
-          isActive: a.isActive !== false,
-        }));
-      setting.nagadAccounts = cleanedNagad;
-      const firstActive = cleanedNagad.find((a) => a.isActive) || cleanedNagad[0];
-      if (firstActive) {
-        setting.nagadNumber = firstActive.number;
-        setting.nagadType = firstActive.type;
-      }
-    }
-    if (body.bkashNumber !== undefined && !Array.isArray(body.bkashAccounts)) setting.bkashNumber = body.bkashNumber;
-    if (body.bkashType !== undefined && !Array.isArray(body.bkashAccounts)) setting.bkashType = body.bkashType;
-    if (body.nagadNumber !== undefined && !Array.isArray(body.nagadAccounts)) setting.nagadNumber = body.nagadNumber;
-    if (body.nagadType !== undefined && !Array.isArray(body.nagadAccounts)) setting.nagadType = body.nagadType;
-    if (body.usdtBep20Address !== undefined) setting.usdtBep20Address = body.usdtBep20Address;
+    // Update allowed platform settings only.
+    // Mobile banking deposit numbers (bKash/Nagad) and USDT BEP-20 gateway/QR are locked and cannot be altered via API.
     if (body.usdtRateBDT !== undefined) setting.usdtRateBDT = Number(body.usdtRateBDT);
-    if (body.usdtQrCodeUrl !== undefined) setting.usdtQrCodeUrl = body.usdtQrCodeUrl;
-    if (body.usdtNetworkName !== undefined) setting.usdtNetworkName = body.usdtNetworkName;
-    if (body.usdtDepositInstructions !== undefined) setting.usdtDepositInstructions = body.usdtDepositInstructions;
     if (body.whatsappNumber !== undefined) setting.whatsappNumber = body.whatsappNumber;
     if (body.whatsappUrl !== undefined) setting.whatsappUrl = body.whatsappUrl;
     if (body.telegramGroupUrl !== undefined) setting.telegramGroupUrl = body.telegramGroupUrl;

@@ -1,28 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Save, AlertCircle, CheckCircle2, Upload, QrCode, Trash2, Image as ImageIcon, RotateCcw, Loader2, User, Plus, ShieldCheck, Eye, EyeOff } from "lucide-react";
-
-interface GatewayAccountItem {
-  number: string;
-  type: "personal" | "merchant";
-  dailyLimitBDT: number;
-  usedTodayBDT: number;
-  lastResetDate?: string;
-  isActive: boolean;
-}
+import { Save, AlertCircle, CheckCircle2, Upload, Image as ImageIcon, RotateCcw, Loader2, User, ShieldCheck, Eye, EyeOff } from "lucide-react";
 
 export default function AdminSettingsPage() {
-  const [bkashNumber, setBkashNumber] = useState("");
-  const [nagadNumber, setNagadNumber] = useState("");
-  const [bkashAccounts, setBkashAccounts] = useState<GatewayAccountItem[]>([]);
-  const [nagadAccounts, setNagadAccounts] = useState<GatewayAccountItem[]>([]);
-  const [usdtBep20Address, setUsdtBep20Address] = useState("");
   const [usdtRateBDT, setUsdtRateBDT] = useState(127);
-  const [usdtQrCodeUrl, setUsdtQrCodeUrl] = useState("");
-  const [usdtNetworkName, setUsdtNetworkName] = useState("BEP-20 (BNB Smart Chain)");
-  const [usdtDepositInstructions, setUsdtDepositInstructions] = useState("");
-  const [uploadingQr, setUploadingQr] = useState(false);
 
   const [whatsappUrl, setWhatsappUrl] = useState("");
   const [telegramGroupUrl, setTelegramGroupUrl] = useState("");
@@ -43,8 +25,6 @@ export default function AdminSettingsPage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [savingGateways, setSavingGateways] = useState(false);
-  const [gatewaySavedMsg, setGatewaySavedMsg] = useState("");
   const [message, setMessage] = useState("");
 
   // Admin Credentials State
@@ -65,42 +45,7 @@ export default function AdminSettingsPage() {
       .then((data) => {
         if (data?.setting) {
           const s = data.setting;
-          setBkashNumber(s.bkashNumber || "");
-          setNagadNumber(s.nagadNumber || "");
-          setBkashAccounts(
-            Array.isArray(s.bkashAccounts) && s.bkashAccounts.length > 0
-              ? s.bkashAccounts
-              : [
-                  {
-                    number: s.bkashNumber || "",
-                    type: s.bkashType || "personal",
-                    dailyLimitBDT: 25000,
-                    usedTodayBDT: 0,
-                    isActive: true,
-                  },
-                ]
-          );
-          setNagadAccounts(
-            Array.isArray(s.nagadAccounts) && s.nagadAccounts.length > 0
-              ? s.nagadAccounts
-              : [
-                  {
-                    number: s.nagadNumber || "",
-                    type: s.nagadType || "personal",
-                    dailyLimitBDT: 25000,
-                    usedTodayBDT: 0,
-                    isActive: true,
-                  },
-                ]
-          );
-          setUsdtBep20Address(s.usdtBep20Address || "");
           setUsdtRateBDT(s.usdtRateBDT || 127);
-          setUsdtQrCodeUrl(s.usdtQrCodeUrl || "");
-          setUsdtNetworkName(s.usdtNetworkName || "BEP-20 (BNB Smart Chain)");
-          setUsdtDepositInstructions(
-            s.usdtDepositInstructions ||
-              "• This address only accepts USDT (BEP-20) top-ups.\n• Please do not make duplicate payments or amend amounts.\n• Send the exact calculated USDT amount."
-          );
           setWhatsappUrl(s.whatsappUrl || "");
           setTelegramGroupUrl(s.telegramGroupUrl || "");
           setTelegramChannelUrl(s.telegramChannelUrl || "");
@@ -181,35 +126,6 @@ export default function AdminSettingsPage() {
       setCredError("Network error while updating credentials.");
     } finally {
       setSavingCredentials(false);
-    }
-  };
-
-  const handleQrUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setUploadingQr(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("prefix", "qr");
-
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (res.ok && data.url) {
-        setUsdtQrCodeUrl(data.url);
-      } else {
-        alert(data.error || "Failed to upload QR Code image.");
-      }
-    } catch {
-      alert("Network error while uploading QR code.");
-    } finally {
-      setUploadingQr(false);
-      e.target.value = "";
     }
   };
 
@@ -301,15 +217,7 @@ export default function AdminSettingsPage() {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          bkashNumber: bkashAccounts.find((a) => a.isActive)?.number || bkashNumber,
-          nagadNumber: nagadAccounts.find((a) => a.isActive)?.number || nagadNumber,
-          bkashAccounts,
-          nagadAccounts,
-          usdtBep20Address,
           usdtRateBDT,
-          usdtQrCodeUrl,
-          usdtNetworkName,
-          usdtDepositInstructions,
           whatsappUrl,
           telegramGroupUrl,
           telegramChannelUrl,
@@ -340,37 +248,6 @@ export default function AdminSettingsPage() {
     }
   };
 
-  const handleSaveGateways = async () => {
-    setSavingGateways(true);
-    setGatewaySavedMsg("");
-    try {
-      const res = await fetch("/api/admin/settings", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          bkashNumber: bkashAccounts.find((a) => a.isActive)?.number || bkashNumber,
-          nagadNumber: nagadAccounts.find((a) => a.isActive)?.number || nagadNumber,
-          bkashAccounts,
-          nagadAccounts,
-          usdtRateBDT,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        if (data?.setting?.bkashAccounts) setBkashAccounts(data.setting.bkashAccounts);
-        if (data?.setting?.nagadAccounts) setNagadAccounts(data.setting.nagadAccounts);
-        setGatewaySavedMsg("Gateways saved to database!");
-        setTimeout(() => setGatewaySavedMsg(""), 3500);
-      } else {
-        alert(data.error || "Failed to save gateways.");
-      }
-    } catch {
-      alert("Network error while saving gateways.");
-    } finally {
-      setSavingGateways(false);
-    }
-  };
-
   if (loading) {
     return <div className="p-8 text-center text-slate-500">Loading settings...</div>;
   }
@@ -379,10 +256,10 @@ export default function AdminSettingsPage() {
     <div className="space-y-6 max-w-4xl">
       <div className="pb-4 border-b border-slate-800">
         <h1 className="text-2xl font-black text-white tracking-tight">
-          Platform Configuration & Gateways
+          Platform Configuration
         </h1>
         <p className="text-xs text-slate-400 mt-1">
-          Configure receiver payment numbers, BEP-20 QR codes & details, USDT rate, support channels, and withdrawal rules.
+          Configure USDT exchange rate, support channels, banners, and withdrawal rules.
         </p>
       </div>
 
@@ -523,485 +400,21 @@ export default function AdminSettingsPage() {
       </form>
 
       <form onSubmit={handleSave} className="space-y-6">
-        {/* Payment Gateways Card */}
-        <div className="p-6 rounded-2xl bg-[#1E293B] border border-slate-800 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-800">
-            <div>
-              <h2 className="text-sm font-extrabold text-cyan-400 uppercase tracking-wider">
-                Mobile Banking Deposit Gateways (Auto-Rotation & Daily Limit)
-              </h2>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Add 4–5+ bKash & Nagad numbers with daily limits. When a number reaches its limit, users automatically get the next available number.
-              </p>
-            </div>
-          </div>
-
-          {/* bKash Accounts List */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold text-pink-400 uppercase tracking-wider">
-                bKash Accounts ({bkashAccounts.length})
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  setBkashAccounts([
-                    ...bkashAccounts,
-                    {
-                      number: "",
-                      type: "personal",
-                      dailyLimitBDT: 25000,
-                      usedTodayBDT: 0,
-                      isActive: true,
-                    },
-                  ])
-                }
-                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 text-pink-300 border border-pink-500/30 text-xs font-bold transition-all"
-              >
-                <Plus size={14} /> Add bKash Number
-              </button>
-            </div>
-
-            <div className="space-y-2.5">
-              {bkashAccounts.map((acc, idx) => (
-                <div
-                  key={`bkash-${idx}`}
-                  className="p-3.5 rounded-xl bg-[#0F172A] border border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center"
-                >
-                  <div className="sm:col-span-4">
-                    <label className="block text-[10px] font-bold text-slate-400 mb-1">
-                      bKash #{idx + 1} Number
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="017xxxxxxxx"
-                      value={acc.number}
-                      onChange={(e) => {
-                        const updated = [...bkashAccounts];
-                        updated[idx] = { ...updated[idx], number: e.target.value };
-                        setBkashAccounts(updated);
-                      }}
-                      className="w-full px-3 py-2 rounded-lg bg-[#1E293B] border border-slate-700 text-xs text-white font-mono outline-none focus:border-pink-500"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-[10px] font-bold text-slate-400 mb-1">
-                      Type
-                    </label>
-                    <select
-                      value={acc.type}
-                      onChange={(e) => {
-                        const updated = [...bkashAccounts];
-                        updated[idx] = {
-                          ...updated[idx],
-                          type: e.target.value as "personal" | "merchant",
-                        };
-                        setBkashAccounts(updated);
-                      }}
-                      className="w-full px-2.5 py-2 rounded-lg bg-[#1E293B] border border-slate-700 text-xs text-white font-semibold outline-none"
-                    >
-                      <option value="personal">Personal</option>
-                      <option value="merchant">Merchant</option>
-                    </select>
-                  </div>
-
-                  <div className="sm:col-span-3">
-                    <label className="block text-[10px] font-bold text-slate-400 mb-1">
-                      Daily Limit (TK, 0=No Limit)
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      value={acc.dailyLimitBDT}
-                      onChange={(e) => {
-                        const updated = [...bkashAccounts];
-                        updated[idx] = {
-                          ...updated[idx],
-                          dailyLimitBDT: Number(e.target.value),
-                        };
-                        setBkashAccounts(updated);
-                      }}
-                      className="w-full px-3 py-2 rounded-lg bg-[#1E293B] border border-slate-700 text-xs text-white font-mono outline-none"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-3 flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-4">
-                    <div className="text-[10px] font-mono text-slate-300">
-                      Used:{" "}
-                      <span
-                        className={
-                          acc.dailyLimitBDT > 0 && acc.usedTodayBDT >= acc.dailyLimitBDT
-                            ? "text-rose-400 font-bold"
-                            : "text-emerald-400 font-bold"
-                        }
-                      >
-                        {acc.usedTodayBDT}
-                      </span>
-                      {acc.usedTodayBDT > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const updated = [...bkashAccounts];
-                            updated[idx] = { ...updated[idx], usedTodayBDT: 0 };
-                            setBkashAccounts(updated);
-                          }}
-                          className="ml-1.5 text-[9px] text-amber-400 underline"
-                          title="Reset today's usage"
-                        >
-                          Reset
-                        </button>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const updated = [...bkashAccounts];
-                        updated[idx] = { ...updated[idx], isActive: !updated[idx].isActive };
-                        setBkashAccounts(updated);
-                      }}
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border ${
-                        acc.isActive
-                          ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400"
-                          : "bg-slate-800 border-slate-700 text-slate-400"
-                      }`}
-                    >
-                      {acc.isActive ? "ON" : "OFF"}
-                    </button>
-
-                    {bkashAccounts.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setBkashAccounts(bkashAccounts.filter((_, i) => i !== idx))
-                        }
-                        className="p-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/30 text-red-400"
-                        title="Remove"
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Nagad Accounts List */}
-          <div className="space-y-3 pt-2 border-t border-slate-800">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold text-orange-400 uppercase tracking-wider">
-                Nagad Accounts ({nagadAccounts.length})
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  setNagadAccounts([
-                    ...nagadAccounts,
-                    {
-                      number: "",
-                      type: "personal",
-                      dailyLimitBDT: 25000,
-                      usedTodayBDT: 0,
-                      isActive: true,
-                    },
-                  ])
-                }
-                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 border border-orange-500/30 text-xs font-bold transition-all"
-              >
-                <Plus size={14} /> Add Nagad Number
-              </button>
-            </div>
-
-            <div className="space-y-2.5">
-              {nagadAccounts.map((acc, idx) => (
-                <div
-                  key={`nagad-${idx}`}
-                  className="p-3.5 rounded-xl bg-[#0F172A] border border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center"
-                >
-                  <div className="sm:col-span-4">
-                    <label className="block text-[10px] font-bold text-slate-400 mb-1">
-                      Nagad #{idx + 1} Number
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="018xxxxxxxx"
-                      value={acc.number}
-                      onChange={(e) => {
-                        const updated = [...nagadAccounts];
-                        updated[idx] = { ...updated[idx], number: e.target.value };
-                        setNagadAccounts(updated);
-                      }}
-                      className="w-full px-3 py-2 rounded-lg bg-[#1E293B] border border-slate-700 text-xs text-white font-mono outline-none focus:border-orange-500"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-[10px] font-bold text-slate-400 mb-1">
-                      Type
-                    </label>
-                    <select
-                      value={acc.type}
-                      onChange={(e) => {
-                        const updated = [...nagadAccounts];
-                        updated[idx] = {
-                          ...updated[idx],
-                          type: e.target.value as "personal" | "merchant",
-                        };
-                        setNagadAccounts(updated);
-                      }}
-                      className="w-full px-2.5 py-2 rounded-lg bg-[#1E293B] border border-slate-700 text-xs text-white font-semibold outline-none"
-                    >
-                      <option value="personal">Personal</option>
-                      <option value="merchant">Merchant</option>
-                    </select>
-                  </div>
-
-                  <div className="sm:col-span-3">
-                    <label className="block text-[10px] font-bold text-slate-400 mb-1">
-                      Daily Limit (TK, 0=No Limit)
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      value={acc.dailyLimitBDT}
-                      onChange={(e) => {
-                        const updated = [...nagadAccounts];
-                        updated[idx] = {
-                          ...updated[idx],
-                          dailyLimitBDT: Number(e.target.value),
-                        };
-                        setNagadAccounts(updated);
-                      }}
-                      className="w-full px-3 py-2 rounded-lg bg-[#1E293B] border border-slate-700 text-xs text-white font-mono outline-none"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-3 flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-4">
-                    <div className="text-[10px] font-mono text-slate-300">
-                      Used:{" "}
-                      <span
-                        className={
-                          acc.dailyLimitBDT > 0 && acc.usedTodayBDT >= acc.dailyLimitBDT
-                            ? "text-rose-400 font-bold"
-                            : "text-emerald-400 font-bold"
-                        }
-                      >
-                        {acc.usedTodayBDT}
-                      </span>
-                      {acc.usedTodayBDT > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const updated = [...nagadAccounts];
-                            updated[idx] = { ...updated[idx], usedTodayBDT: 0 };
-                            setNagadAccounts(updated);
-                          }}
-                          className="ml-1.5 text-[9px] text-amber-400 underline"
-                          title="Reset today's usage"
-                        >
-                          Reset
-                        </button>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const updated = [...nagadAccounts];
-                        updated[idx] = { ...updated[idx], isActive: !updated[idx].isActive };
-                        setNagadAccounts(updated);
-                      }}
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border ${
-                        acc.isActive
-                          ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400"
-                          : "bg-slate-800 border-slate-700 text-slate-400"
-                      }`}
-                    >
-                      {acc.isActive ? "ON" : "OFF"}
-                    </button>
-
-                    {nagadAccounts.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setNagadAccounts(nagadAccounts.filter((_, i) => i !== idx))
-                        }
-                        className="p-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/30 text-red-400"
-                        title="Remove"
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="pt-3 border-t border-slate-800 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="w-full sm:w-64">
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
-                1 USDT Rate in BDT
-              </label>
-              <input
-                type="number"
-                value={usdtRateBDT}
-                onChange={(e) => setUsdtRateBDT(Number(e.target.value))}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0F172A] border border-slate-700 text-sm text-white font-bold outline-none"
-              />
-            </div>
-
-            <div className="flex items-center gap-3">
-              {gatewaySavedMsg && (
-                <span className="text-xs font-bold text-emerald-400 flex items-center gap-1">
-                  <CheckCircle2 size={15} />
-                  {gatewaySavedMsg}
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={handleSaveGateways}
-                disabled={savingGateways}
-                className="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-lg flex items-center gap-2 transition-all disabled:opacity-50"
-              >
-                {savingGateways ? (
-                  <Loader2 size={15} className="animate-spin" />
-                ) : (
-                  <Save size={15} />
-                )}
-                <span>{savingGateways ? "Saving..." : "Save Gateways"}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* USDT BEP-20 Crypto Gateway & QR Code Settings */}
-        <div className="p-6 rounded-2xl bg-[#1E293B] border border-slate-800 space-y-5">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-            <h2 className="text-sm font-extrabold text-amber-400 uppercase tracking-wider flex items-center gap-2">
-              <QrCode size={18} className="text-amber-400" />
-              <span>USDT (BEP-20) Deposit Gateway & QR Code Settings</span>
-            </h2>
-            <span className="text-[11px] font-semibold text-amber-400/80 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">
-              Live on /recharge page
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
-                Admin USDT (BEP-20) Receiving Address
-              </label>
-              <input
-                type="text"
-                value={usdtBep20Address}
-                onChange={(e) => setUsdtBep20Address(e.target.value)}
-                placeholder="e.g. 0x... or TKrv..."
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0F172A] border border-slate-700 text-xs text-white font-mono outline-none focus:border-amber-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
-                Crypto Network Name
-              </label>
-              <input
-                type="text"
-                value={usdtNetworkName}
-                onChange={(e) => setUsdtNetworkName(e.target.value)}
-                placeholder="BEP-20 (BNB Smart Chain)"
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0F172A] border border-slate-700 text-sm text-white font-semibold outline-none focus:border-amber-500"
-              />
-            </div>
-          </div>
-
-          {/* QR Code Upload & Live Preview Card */}
-          <div className="p-4 rounded-xl bg-[#0F172A] border border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-5 items-center">
-            {/* Live QR Preview */}
-            <div className="flex flex-col items-center justify-center text-center">
-              <span className="text-[11px] font-bold text-slate-400 mb-2 uppercase tracking-wide">
-                Active QR Code Preview
-              </span>
-              <div className="w-40 h-40 bg-white p-2.5 rounded-2xl border-2 border-amber-500/50 shadow-lg flex items-center justify-center overflow-hidden">
-                <img
-                  src={
-                    usdtQrCodeUrl ||
-                    `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(
-                      usdtBep20Address || "USDT-BEP20"
-                    )}`
-                  }
-                  alt="USDT QR Code"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <span className="text-[10.5px] font-medium text-slate-400 mt-2">
-                {usdtQrCodeUrl ? "Custom Admin QR Image" : "Auto-Generated from Address"}
-              </span>
-            </div>
-
-            {/* Upload or URL Controls */}
-            <div className="md:col-span-2 space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  Upload Custom QR Code Image (from Binance / Bybit / TrustWallet / Gallery)
-                </label>
-                <div className="flex flex-wrap items-center gap-3">
-                  <label className="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold cursor-pointer transition-all flex items-center gap-2 shadow-sm">
-                    <Upload size={15} />
-                    <span>{uploadingQr ? "Uploading..." : "Upload QR Image File"}</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleQrUpload}
-                      disabled={uploadingQr}
-                      className="hidden"
-                    />
-                  </label>
-                  {usdtQrCodeUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setUsdtQrCodeUrl("")}
-                      className="px-3.5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold transition-all flex items-center gap-1.5"
-                    >
-                      <Trash2 size={14} />
-                      <span>Reset to Auto QR</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Or Paste Direct QR Image URL
-                </label>
-                <input
-                  type="text"
-                  value={usdtQrCodeUrl}
-                  onChange={(e) => setUsdtQrCodeUrl(e.target.value)}
-                  placeholder="https://.../my-bep20-qr.png (optional)"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#1E293B] border border-slate-700 text-xs text-white font-mono outline-none focus:border-amber-500"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Deposit Instructions / Details */}
-          <div>
+        {/* Currency Exchange Rate Card */}
+        <div className="p-6 rounded-2xl bg-[#1E293B] border border-slate-800 space-y-4">
+          <h2 className="text-sm font-extrabold text-cyan-400 uppercase tracking-wider">
+            Currency Exchange Rate
+          </h2>
+          <div className="w-full sm:w-64">
             <label className="block text-xs font-semibold text-slate-300 mb-1">
-              Deposit Instructions & Cautions (Shown to users on /recharge)
+              1 USDT Rate in BDT
             </label>
-            <textarea
-              rows={4}
-              value={usdtDepositInstructions}
-              onChange={(e) => setUsdtDepositInstructions(e.target.value)}
-              placeholder="Enter deposit instructions, guidelines, or cautions for users..."
-              className="w-full px-4 py-2.5 rounded-xl bg-[#0F172A] border border-slate-700 text-xs text-white leading-relaxed outline-none focus:border-amber-500 resize-none font-sans"
+            <input
+              type="number"
+              value={usdtRateBDT}
+              onChange={(e) => setUsdtRateBDT(Number(e.target.value))}
+              className="w-full px-4 py-2.5 rounded-xl bg-[#0F172A] border border-slate-700 text-sm text-white font-bold outline-none"
             />
-            <p className="text-[11px] text-slate-500 mt-1">
-              Tip: You can use bullet points (•) and line breaks. They will be displayed formatted on the user deposit page.
-            </p>
           </div>
         </div>
 

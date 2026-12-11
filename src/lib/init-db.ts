@@ -15,13 +15,36 @@ export async function ensureDbInitialized() {
     // 1. Ensure default settings exist
     const existingSettings = await Setting.findOne({ key: "default_settings" });
     if (!existingSettings) {
+      const todayBD = new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const fixedAccounts = [
+        {
+          number: "01728137141",
+          type: "personal",
+          dailyLimitBDT: 5000000,
+          usedTodayBDT: 0,
+          lastResetDate: todayBD,
+          isActive: true,
+        },
+        {
+          number: "01814627226",
+          type: "personal",
+          dailyLimitBDT: 500000,
+          usedTodayBDT: 0,
+          lastResetDate: todayBD,
+          isActive: true,
+        },
+      ];
       await Setting.create({
         key: "default_settings",
-        bkashNumber: "01728967166",
+        bkashNumber: "01728137141",
         bkashType: "personal",
-        nagadNumber: "01812345678",
+        bkashAccounts: fixedAccounts,
+        nagadNumber: "01728137141",
         nagadType: "personal",
-        usdtBep20Address: "TKrvSHzuR9CcvRwPGiDDb7kzPvCGU3jtyi",
+        nagadAccounts: fixedAccounts,
+        usdtBep20Address: "0xc919c200e299ff56b03c2e50c00fb38fed17a7db",
+        usdtQrCodeUrl:
+          "https://res.cloudinary.com/leohetsx/image/upload/v1796052354/zexo_capital/admin/qr_1796052354318.jpg",
         usdtRateBDT: 127,
         whatsappNumber: "+8801728967166",
         whatsappUrl: "https://wa.me/8801728967166",
